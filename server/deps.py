@@ -13,7 +13,6 @@ from pathlib import Path
 from fastapi import Header, HTTPException, status
 
 from models.projection import MetricProjectionHead
-from models.standardizer import FeatureStandardizer
 from rag.vector_store import VectorStore
 from server.ca import LocalCertificateAuthority
 from server.services.analysis_service import AnalysisService
@@ -125,7 +124,17 @@ def is_token_valid(token: str) -> bool:
     return True
 
 
+def require_synthetic_mode() -> None:
+    """Fail closed: current runtime has ephemeral storage and no private-use approval."""
+    if os.getenv("PROJECT_N_SYNTHETIC_ONLY") != "1":
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Project N is a research prototype. Explicit synthetic-only mode required.",
+        )
+
+
 def get_db() -> sqlite3.Connection:
+    require_synthetic_mode()
     global _db_conn
     if _db_conn is None:
         _db_conn = init_db(":memory:")
@@ -141,6 +150,7 @@ def get_facts_repo() -> FactsRepository:
 
 
 def get_vault() -> VaultManager:
+    require_synthetic_mode()
     global _vault_manager
     if _vault_manager is None:
         _vault_manager = VaultManager(keychain=MockKeychainProvider())
@@ -148,6 +158,7 @@ def get_vault() -> VaultManager:
 
 
 def get_vector_store() -> VectorStore:
+    require_synthetic_mode()
     global _vector_store
     if _vector_store is None:
         _vector_store = VectorStore(persist_path=None)
@@ -163,37 +174,19 @@ def get_ca() -> LocalCertificateAuthority:
 
 
 def get_analysis_service() -> AnalysisService:
+    require_synthetic_mode()
     global _analysis_service
     if _analysis_service is None:
-        conn = get_db()
-        cursor = conn.execute(
-            "SELECT * FROM model_checkpoints WHERE is_production = 1 AND evaluation_status = 'passed' ORDER BY ROWID DESC LIMIT 1"
-        )
-        row = cursor.fetchone()
-        projection_head = MetricProjectionHead()
-        audio_scaler: FeatureStandardizer | None = None
-        kin_scaler: FeatureStandardizer | None = None
-
-        if row:
-            ckpt_path = Path(row["checkpoint_path"])
-            if ckpt_path.exists():
-                projection_head.load_checkpoint(str(ckpt_path))
-                parent = ckpt_path.parent
-                if (parent / "standardizer_audio.npz").exists():
-                    audio_scaler = FeatureStandardizer.load(parent / "standardizer_audio.npz")
-                if (parent / "standardizer_kinematic.npz").exists():
-                    kin_scaler = FeatureStandardizer.load(parent / "standardizer_kinematic.npz")
-
+        # Legacy checkpoint flags are not evidence of a valid evaluated bundle.
         _analysis_service = AnalysisService(
             vault=get_vault(),
             episode_repo=get_episode_repo(),
             vector_store=get_vector_store(),
             sse_bus=get_sse_bus(),
-            projection_head=projection_head,
-            audio_standardizer=audio_scaler,
-            kinematic_standardizer=kin_scaler,
+            projection_head=MetricProjectionHead(),
         )
     return _analysis_service
+
 
 
 def verify_auth_token(authorization: str | None = Header(default=None)) -> str:

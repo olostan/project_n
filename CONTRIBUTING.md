@@ -1,5 +1,7 @@
 # Contributing to Project N
 
+> **V2 reconciliation:** [active vision](docs/VISION_V2.md), [roadmap](docs/ROADMAP_V2.md) and [binding invariants](INVARIANTS.md) take precedence over conflicting legacy requirements or readiness claims. Synthetic data only until the private-use gate is verified.
+
 Thank you for your interest in contributing to **Project N**!
 
 Project N is an open-source, caregiver-operated, home-based behavioral observation and co-regulatory scaffolding assistant designed for minimally verbal and non-speaking autistic individuals (specifically designed around Child N and their family dyad). The system runs 100% locally on Apple Silicon hardware with zero cloud telemetry.

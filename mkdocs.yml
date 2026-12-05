@@ -1,5 +1,5 @@
 site_name: Project N
-site_description: Multimodal Communication Support & Behavioral Insight Pipeline for Completely Non-Verbal Autism
+site_description: Local-first communication companion and research laboratory
 site_author: Valentyn Shybanov
 site_url: https://olostan.github.io/project_n/
 
@@ -71,9 +71,13 @@ extra_javascript:
 
 nav:
   - Home: index.md
-  - Scientific Whitepaper: WHITE_PAPER.md
+  - Project N 2.0:
+      - Vision: VISION_V2.md
+      - Evaluation Contract: EVALUATION_V2.md
+      - Roadmap: ROADMAP_V2.md
+  - Historical Scientific Whitepaper: WHITE_PAPER.md
   - Clinical Foundations:
-      - Evaluation Protocol: evaluation_protocol.md
+      - Historical Evaluation Protocol: evaluation_protocol.md
       - Review Raw Source: report-source.md
   - Engineering Architecture:
       - Theoretical Design: DESIGN.md

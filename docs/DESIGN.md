@@ -1,5 +1,7 @@
 # Project N: Architectural, Neurobiological & Systems Engineering Design Document
 
+> **Historical Phase 0–5 reference.** The [V2 vision](VISION_V2.md), [evaluation contract](EVALUATION_V2.md) and [roadmap](ROADMAP_V2.md) supersede conflicting assumptions. This document is not proof of clinical or deployment readiness.
+
 ---
 
 ## 1. Biological and Neurological Foundations

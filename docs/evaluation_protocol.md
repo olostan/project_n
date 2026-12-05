@@ -1,5 +1,7 @@
 # Project N: Prespecified Prospective Single-Participant Longitudinal Evaluation Protocol
 
+> **Historical Phase 0–5 reference.** The [V2 vision](VISION_V2.md), [evaluation contract](EVALUATION_V2.md) and [roadmap](ROADMAP_V2.md) supersede conflicting assumptions. This document is not proof of clinical or deployment readiness.
+
 **Document Status:** Prespecified Longitudinal Evaluation & Benchmark Specification (Informed by Selected CENT Reporting Principles)<br/>
 **Target Subject:** Child N (7-year-old completely non-verbal autistic child; pseudonymized designation strictly maintained across all experimental benchmarks, datasets, and code fixtures)<br/>
 **Setting:** Home, school transition, community (playground), and clinic (Occupational Therapy)<br/>
