@@ -19,7 +19,10 @@ def test_medical_first_triage_precedence() -> None:
         distress_triggered=True,
         is_acceptable=True,
     )
-    assert suggestions["rationale"] == "Configured signal deviation; direct observation takes priority."
+    assert (
+        suggestions["rationale"]
+        == "Configured signal deviation; direct observation takes priority."
+    )
     assert "open_observation" in suggestions["suggested_actions"]
 
     parent_text = synthesize_parent_view_text(
