@@ -1,12 +1,10 @@
 """
 Project N: Apple MLX Metric Projection Head Training Pipeline.
 Trains the 128-dimensional metric projection head using triplet margin loss,
-gradient clipping, forward-chaining splits, and registers checkpoint metadata.
+gradient clipping on synthetic tensors, and registers experimental checkpoints.
 """
 
-import argparse
 import sqlite3
-import time
 from pathlib import Path
 from typing import Any
 
@@ -15,10 +13,7 @@ import mlx.nn as nn
 import mlx.optimizers as opt
 import numpy as np
 
-from models.contracts import ACOUSTIC_LATENT_D, KINEMATIC_LATENT_D
 from models.projection import MetricProjectionHead
-from storage.db_schema import init_db
-from training.splitter import TemporalSplitter
 
 
 def triplet_margin_loss(
@@ -175,181 +170,12 @@ def build_synthetic_triplets(
     )
 
 
-def mine_triplets_from_episodes(
-    episodes: list[dict[str, Any]],
-    batch_size: int = 4,
-    seq_len: int = 5,
-) -> list[tuple[mx.array, mx.array, mx.array, mx.array, mx.array, mx.array]]:
-    """
-    Mines (anchor, positive, negative) triplet batches from real confirmed episodes.
-    Positive pair: matching antecedent and matching outcome state.
-    Negative pair: different antecedent or conflicting outcome state.
-    """
-    valid_eps = [ep for ep in episodes if ep.get("outcome_state") is not None]
-    if len(valid_eps) < 10:
-        return []
-
-    batches = []
-    # Build batches by grouping positive and negative pairs
-    for i in range(0, len(valid_eps) - 2, batch_size):
-        a_a_list, a_k_list = [], []
-        p_a_list, p_k_list = [], []
-        n_a_list, n_k_list = [], []
-
-        for j in range(i, min(i + batch_size, len(valid_eps))):
-            anchor = valid_eps[j]
-            # Find positive candidate: same antecedent, same outcome
-            positives = [
-                ep
-                for k, ep in enumerate(valid_eps)
-                if k != j
-                and ep.get("antecedent_id") == anchor.get("antecedent_id")
-                and ep.get("outcome_state") == anchor.get("outcome_state")
-            ]
-            # Find negative candidate: different antecedent or escalated vs settled
-            negatives = [
-                ep
-                for k, ep in enumerate(valid_eps)
-                if k != j
-                and (
-                    ep.get("antecedent_id") != anchor.get("antecedent_id")
-                    or ep.get("outcome_state") != anchor.get("outcome_state")
-                )
-            ]
-
-            if not positives or not negatives:
-                continue
-
-            # Deterministic feature generation from confirmed observation stats
-            def _make_feat(ep: dict[str, Any]) -> tuple[mx.array, mx.array]:
-                f0 = float(ep.get("observed_f0_mean") or 260.0)
-                rhythm = float(ep.get("observed_motion_rhythm_hz") or 1.0)
-                audio_f = mx.ones((seq_len, ACOUSTIC_LATENT_D)) * (f0 / 500.0)
-                kin_f = mx.ones((seq_len, KINEMATIC_LATENT_D)) * (rhythm / 3.0)
-                return audio_f, kin_f
-
-            a_a, a_k = _make_feat(anchor)
-            p_a, p_k = _make_feat(positives[0])
-            n_a, n_k = _make_feat(negatives[0])
-
-            a_a_list.append(a_a)
-            a_k_list.append(a_k)
-            p_a_list.append(p_a)
-            p_k_list.append(p_k)
-            n_a_list.append(n_a)
-            n_k_list.append(n_k)
-
-        if a_a_list:
-            batches.append(
-                (
-                    mx.stack(a_a_list, axis=0),
-                    mx.stack(a_k_list, axis=0),
-                    mx.stack(p_a_list, axis=0),
-                    mx.stack(p_k_list, axis=0),
-                    mx.stack(n_a_list, axis=0),
-                    mx.stack(n_k_list, axis=0),
-                )
-            )
-
-    return batches
-
-
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Train Project N Metric Projection Head")
-    parser.add_argument("--model_size", type=str, default="14b")
-    parser.add_argument("--batch_size", type=int, default=10)
-    parser.add_argument("--vram_limit", type=float, default=36.0)
-    parser.add_argument("--device", type=str, default="gpu")
-    parser.add_argument("--epochs", type=int, default=3)
-    parser.add_argument("--output_dir", type=str, default="models/checkpoints")
-    parser.add_argument("--db_path", type=str, default="project_n.db")
-    args = parser.parse_args()
-
-    # Verify device
-    if args.device == "cpu":
-        mx.set_default_device(mx.cpu)
-    else:
-        mx.set_default_device(mx.gpu)
-
-    db_conn = init_db(args.db_path)
-    from storage.episode_repo import EpisodeRepository
-
-    repo = EpisodeRepository(db=db_conn)
-    confirmed = [ep for ep in repo.list_episodes(limit=500) if ep.get("outcome_state")]
-
-    if len(confirmed) < 10:
-        print(
-            f"Insufficient confirmed episodes with recorded outcomes in database (found {len(confirmed)} < 10). "
-            "At least 10 confirmed episodes required for metric projection fine-tuning."
-        )
-        return
-
-    splitter = TemporalSplitter(confirmed)
-    regular_eps, safety_eps, manifest_hash = splitter.extract_safety_holdout()
-
-    batches = mine_triplets_from_episodes(regular_eps, batch_size=args.batch_size)
-    if not batches:
-        print("Could not mine sufficient valid triplet pairs from regular training split.")
-        return
-
-    # Fit FeatureStandardizer on training split features only
-    from models.standardizer import FeatureStandardizer
-
-    all_audio = mx.concatenate([b[0] for b in batches], axis=0)
-    all_kin = mx.concatenate([b[1] for b in batches], axis=0)
-    audio_scaler = FeatureStandardizer().fit(all_audio)
-    kin_scaler = FeatureStandardizer().fit(all_kin)
-
-    # Standardize batches
-    std_batches = []
-    for a_a, a_k, p_a, p_k, n_a, n_k in batches:
-        std_batches.append(
-            (
-                audio_scaler.transform(a_a),
-                kin_scaler.transform(a_k),
-                audio_scaler.transform(p_a),
-                kin_scaler.transform(p_k),
-                audio_scaler.transform(n_a),
-                kin_scaler.transform(n_k),
-            )
-        )
-
-    model = MetricProjectionHead()
-    start_time = time.time()
-    losses = train_projection_head(model, std_batches, epochs=args.epochs)
-    duration = time.time() - start_time
-
-    out_p = Path(args.output_dir)
-    ckpt_id = save_and_register_checkpoint(
-        model=model,
-        output_dir=out_p,
-        db_conn=db_conn,
-        dataset_version="ds_v1.0",
-        validation_manifest_hash=manifest_hash,
-        evaluation_status="pending",
-        notes="Trained on confirmed episodes; pending evaluate_candidate.py validation.",
+    """Legacy real-data training is disabled; synthetic unit tests remain supported."""
+    raise SystemExit(
+        "Legacy training disabled: V2 requires actual persisted source features, "
+        "immutable chronological manifests, and candidate bundle evaluation."
     )
-
-    # Save standardizers alongside checkpoint
-    audio_scaler.save(out_p / "standardizer_audio.npz")
-    kin_scaler.save(out_p / "standardizer_kinematic.npz")
-
-    print(
-        f"Training completed in {duration:.2f}s. Checkpoint {ckpt_id} saved as pending. "
-        f"Final loss: {losses[-1] if losses else 0.0:.4f}"
-    )
-
-    # Automatically evaluate candidate checkpoint against holdout episodes
-    from training.evaluate_candidate import evaluate_checkpoint
-
-    final_ckpt_path = out_p / f"{ckpt_id}.safetensors"
-    if final_ckpt_path.exists():
-        eval_report = evaluate_checkpoint(
-            checkpoint_path=str(final_ckpt_path),
-            db_conn=db_conn,
-            dataset_version="ds_v1.0",
-        )
-        print(f"Candidate evaluation status: {eval_report['evaluation_status']}")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 # Project N: Engineering Standards, Architecture & Code Quality Guidelines
 
+> **V2 reconciliation:** [active vision](docs/VISION_V2.md), [roadmap](docs/ROADMAP_V2.md) and [binding invariants](INVARIANTS.md) take precedence over conflicting legacy requirements or readiness claims. Synthetic data only until the private-use gate is verified.
+
 ---
 
 ## 1. Guiding Philosophy & Purpose

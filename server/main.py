@@ -14,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from server.deps import get_analysis_service, get_sse_bus
+from server.deps import get_analysis_service, get_sse_bus, require_synthetic_mode
 from server.routes import auth, clips, episodes, facts, models
 from server.services.analysis_service import AnalysisService
 from server.sse_bus import SSEBus
@@ -23,16 +23,17 @@ from server.sse_bus import SSEBus
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
     """Application lifespan manager for background workers and resource initialization."""
-    # Startup
+    require_synthetic_mode()
     yield
     # Shutdown
 
 
 app = FastAPI(
     title="Project N Local Assistant Daemon",
-    description="Offline behavioral insight and co-regulatory assistant running locally on Apple Silicon.",
+    description="Synthetic-only local communication research prototype.",
     version="0.1.0",
     lifespan=lifespan,
+    dependencies=[Depends(require_synthetic_mode)],
 )
 
 # CORS restricted strictly to localhost origins (Invariant 1: Offline local only)
@@ -71,6 +72,8 @@ def health_check(
         "peak_metal_memory_gb": round(peak_gb, 3),
         "checkpoint_id": ckpt_id,
         "is_trained": analysis.projection_head.is_trained,
+        "runtime_mode": "synthetic_only",
+        "model_activation_enabled": False,
     }
 
 

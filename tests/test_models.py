@@ -140,7 +140,7 @@ def test_anomaly_detector_calibrated() -> None:
     )
     assert spike_res["distress_anomaly"]
     assert spike_res["indicators"]["f0_spike"]
-    assert "PHYSICAL COMFORT CHECK SUGGESTED" in spike_res["recommendation"]
+    assert "CONFIGURED SIGNAL DEVIATION" in spike_res["recommendation"]
 
 
 class MockCollection:

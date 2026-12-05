@@ -1,5 +1,7 @@
 # Project N — Implementation Parity Audit, Round 2
 
+> **V2 reconciliation:** [active vision](docs/VISION_V2.md), [roadmap](docs/ROADMAP_V2.md) and [binding invariants](INVARIANTS.md) take precedence over conflicting legacy requirements or readiness claims. Synthetic data only until the private-use gate is verified.
+
 **Audit target:** commit `9818e05`, covering Gates A–E (`897dec1`, `efa9c03`, `17d3f93`, `2ea88df`, `9818e05`)
 **Previous audit:** [`IMPLEMENTATION_PARITY_AUDIT.md`](IMPLEMENTATION_PARITY_AUDIT.md) against `7328907`
 **Scope:** Python backend only — `extraction/`, `models/`, `rag/`, `server/`, `storage/`, `training/`, `tests/`, CI

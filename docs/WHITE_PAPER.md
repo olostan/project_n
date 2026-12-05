@@ -1,5 +1,7 @@
 # Project N: A Dyadic, Multimodal, and Transactional Framework for Communication Support in Completely Non-Verbal Autism
 
+> **Historical Phase 0–5 reference.** The [V2 vision](VISION_V2.md), [evaluation contract](EVALUATION_V2.md) and [roadmap](ROADMAP_V2.md) supersede conflicting assumptions. This document is not proof of clinical or deployment readiness.
+
 **Lead Researcher & Project Architect:** Valentyn Shybanov ([olostan.me](https://olostan.me/) · [GitHub](https://github.com/olostan))
 **Collaborative Scope:** Speech-Language Pathologists (SLPs), Occupational Therapists (OTs), Developmental Pediatricians, Neurodiversity Researchers, and Assistive Technology Practitioners
 **Document Classification:** Scientific Whitepaper & Clinical Foundations

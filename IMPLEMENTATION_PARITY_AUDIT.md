@@ -1,5 +1,7 @@
 # Project N — Implementation Parity Audit
 
+> **V2 reconciliation:** [active vision](docs/VISION_V2.md), [roadmap](docs/ROADMAP_V2.md) and [binding invariants](INVARIANTS.md) take precedence over conflicting legacy requirements or readiness claims. Synthetic data only until the private-use gate is verified.
+
 **Audit target:** commit `7328907` *"feat(core): implement Phase 0, 1, and 2 offline backend and triage pipeline"* plus uncommitted working tree
 **Scope:** Python backend only — `extraction/`, `models/`, `rag/`, `server/`, `storage/`, `training/`, `tests/`, CI configuration
 **Explicitly out of scope:** `app/` (Flutter companion), `ui/` (React dashboard) — deferred by project owner

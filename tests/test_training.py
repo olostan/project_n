@@ -123,10 +123,10 @@ def test_candidate_evaluator_with_episodes(tmp_path: Path) -> None:
     report = evaluate_checkpoint(
         checkpoint_path=str(dummy_ckpt), db_conn=db, dataset_version="ds_test_v1"
     )
-    assert report["evaluation_status"] in ("passed", "failed")
-    assert report["retrieval_mrr"] > 0.0
-    assert report["holdout_coverage"] > 0.0
-    assert "checks" in report
+    assert report["evaluation_status"] == "pending"
+    assert report["retrieval_mrr"] is None
+    assert report["holdout_coverage"] is None
+    assert report["distress_misses"] is None
 
     # Verify model_checkpoints table was updated
     cursor = db.execute(
@@ -135,10 +135,12 @@ def test_candidate_evaluator_with_episodes(tmp_path: Path) -> None:
     row = cursor.fetchone()
     assert row is not None
     assert row["evaluation_status"] == report["evaluation_status"]
-    assert row["retrieval_mrr"] == report["retrieval_mrr"]
+    assert row["retrieval_mrr"] == 0.0  # legacy placeholder, not measured
+    assert row["zero_distress_misses"] is None
+    assert row["is_production"] == 0
 
 
-def test_production_checkpoint_loader_in_deps(tmp_path: Path) -> None:
+def test_legacy_production_checkpoint_is_not_loaded(tmp_path: Path) -> None:
     import server.deps as deps
     from models.standardizer import FeatureStandardizer
 
@@ -171,9 +173,9 @@ def test_production_checkpoint_loader_in_deps(tmp_path: Path) -> None:
     )
 
     svc = deps.get_analysis_service()
-    assert svc.projection_head.is_trained is True
-    assert svc.audio_standardizer is not None
-    assert svc.kinematic_standardizer is not None
+    assert svc.projection_head.is_trained is False
+    assert svc.audio_standardizer is None
+    assert svc.kinematic_standardizer is None
 
     # Verify health endpoint returns loaded checkpoint
     from fastapi.testclient import TestClient
@@ -184,5 +186,5 @@ def test_production_checkpoint_loader_in_deps(tmp_path: Path) -> None:
     resp = client.get("/api/v1/health")
     assert resp.status_code == 200
     data = resp.json()
-    assert data["checkpoint_id"].startswith("ckpt_")
-    assert data["is_trained"] is True
+    assert data["checkpoint_id"] == "uncalibrated_v0"
+    assert data["is_trained"] is False

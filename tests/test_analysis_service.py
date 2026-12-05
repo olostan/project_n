@@ -125,11 +125,11 @@ def test_analysis_service_acute_distress_triage_precedence(
 
     dyad = res["dyadic_suggestions"]
     assert "open_observation" in dyad["suggested_actions"]
-    assert "comfort check" in dyad["rationale"].lower()
+    assert "direct observation" in dyad["rationale"].lower()
 
     safety = res["safety_triage"]
     assert safety["distress_anomaly_detected"]
-    assert "PHYSICAL COMFORT CHECK SUGGESTED" in safety["screener_recommendation"]
+    assert "CONFIGURED SIGNAL DEVIATION" in safety["screener_recommendation"]
 
 
 def test_analysis_service_with_trained_checkpoint(

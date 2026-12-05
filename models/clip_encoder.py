@@ -53,8 +53,8 @@ class ClipSequenceAttentionPool(nn.Module):
     def __init__(self, d_metric: int = METRIC_EMBEDDING_D) -> None:
         super().__init__()
         self.d_metric = d_metric
-        # Learned clip query vector
-        self.query = mx.random.normal((d_metric,)) * 0.02
+        # Deterministic uniform weights until a jointly trained bundle is validated.
+        self.query = mx.zeros((d_metric,))
         self.scale = 1.0 / math.sqrt(d_metric)
 
     def __call__(self, z_windows: mx.array, p_encodings: mx.array | None = None) -> mx.array:

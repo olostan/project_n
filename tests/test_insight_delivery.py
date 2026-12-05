@@ -19,7 +19,10 @@ def test_medical_first_triage_precedence() -> None:
         distress_triggered=True,
         is_acceptable=True,
     )
-    assert suggestions["rationale"] == "Medical comfort check takes priority."
+    assert (
+        suggestions["rationale"]
+        == "Configured signal deviation; direct observation takes priority."
+    )
     assert "open_observation" in suggestions["suggested_actions"]
 
     parent_text = synthesize_parent_view_text(
@@ -30,8 +33,8 @@ def test_medical_first_triage_precedence() -> None:
         distress_triggered=True,
         is_acceptable=True,
     )
-    assert "comfort check and water" in parent_text
-    assert "elevated compared to usual patterns" in parent_text
+    assert "configured signal deviation" in parent_text
+    assert "cannot assess or exclude" in parent_text
 
 
 def test_signal_quality_compromised_precedence() -> None:
@@ -53,7 +56,7 @@ def test_signal_quality_compromised_precedence() -> None:
         is_acceptable=False,
     )
     assert "gate breach" in parent_text
-    assert "gentle, open observation" in parent_text
+    assert "cannot assess distress" in parent_text
 
 
 def test_child_agency_and_non_diagnostic_boundary() -> None:
@@ -72,7 +75,8 @@ def test_child_agency_and_non_diagnostic_boundary() -> None:
         distress_triggered=False,
         is_acceptable=True,
     )
-    assert "deep_pressure_proprioceptive" in suggestions["suggested_actions"]
+    assert suggestions["suggested_actions"] == ["open_observation"]
+    assert suggestions["supporting_episode_ids"] == []
 
     parent_text = synthesize_parent_view_text(
         mean_f0=260.0,
@@ -87,7 +91,7 @@ def test_child_agency_and_non_diagnostic_boundary() -> None:
     assert "260 Hz" in parent_text
     assert "1.2 Hz" in parent_text
     assert "post_school_transition" in parent_text
-    assert "deep pressure proprioceptive" in parent_text
+    assert "not recommendations" in parent_text
 
     # 2. Strict non-diagnostic check: forbid diagnostic pathology claims
     forbidden_diagnostic_terms = [
