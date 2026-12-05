@@ -37,12 +37,12 @@ Signal deviation is not distress or pain detection. Evaluate measurement correct
 
 ## Model lifecycle
 
-Current legacy evaluator and promotion routes are quarantined. No legacy checkpoint is grandfathered into use. Before enabling any promotion, implement and test:
+Authorized local candidate training and shadow evaluation may run unattended under the [local research contract](LOCAL_RESEARCH.md); these do not imply acceptance for caregiver-facing inference. Current legacy evaluator and promotion routes are quarantined. No legacy checkpoint is grandfathered into use. Before enabling any promotion, implement and test:
 
 - Candidate bundle digest over weights, preprocessing, pooling, standardization, model and tokenizer versions, calibration, retrieval snapshot and rendering policy; recompute features and embeddings under that candidate, never reuse cached embeddings of unknown lineage.
 - Independently generated replay results comparing all relevant baselines and current accepted version, with explicit case counts, metrics, confidence intervals, missingness, unsupported outputs and safety limitations.
 - Immutable machine-readable evaluation artifact binding code commit, candidate bundle, protocol and manifest digests, seed, hardware/runtime versions, and exact results; independent review of protocol conformance and data leakage.
 - Explicit authorized review, verified bundle staging, atomic activation with restart recovery and last-known-good rollback; no DB pointer changes before loading succeeds; no suppressed load failures.
-- Confirmed consent and privacy/storage gates. Technical test success is not clinical validation.
+- Confirmed consent and appropriate local data handling. No application encryption or Keychain prerequisite for research. Technical test success is not clinical validation.
 
 Research reports may be inconclusive. Missing evidence is a blocker, never an implicit pass.

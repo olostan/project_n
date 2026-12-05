@@ -2,7 +2,7 @@
 
 Project N is a free, open-source, local-first observational companion motivated by a father's desire to better understand his child's individual ways of communicating. It aims to help people, families and therapists notice, remember and investigate communication patterns without speaking for the individual or making ungrounded claims about intent.
 
-**Current status: research prototype, synthetic data only.** The original Phase 0–5 prototype is being reconciled with the Project N 2.0 vision. Its storage, clinical interpretation and model validation paths have not been validated for personal use. Do not upload real recordings, clinical records or personal information. Model promotion is disabled.
+**Current status: local research prototype.** The legacy HTTP demo is synthetic-only; a separate local audio extraction path supports operator-authorized files without Keychain or an application vault. Full persistent notebook, clinical interpretation and model validation are not ready. Model promotion is disabled.
 
 ## Project N 2.0
 
@@ -18,6 +18,7 @@ Project N is a free, open-source, local-first observational companion motivated 
 | Document | Purpose |
 | --- | --- |
 | [Vision and architecture](docs/VISION_V2.md) | Normative target architecture and research direction |
+| [Trusted local research](docs/LOCAL_RESEARCH.md) | Unattended execution, practical privacy and deployment profiles |
 | [Evaluation contract](docs/EVALUATION_V2.md) | Hypotheses, comparison baselines, leakage prevention and evidence requirements |
 | [Roadmap](docs/ROADMAP_V2.md) | Implementation reconciliation, acceptance criteria and DevCadence adoption |
 | [System invariants](INVARIANTS.md) | Binding privacy, agency, safety and scientific integrity rules |
@@ -28,9 +29,9 @@ Project N is a free, open-source, local-first observational companion motivated 
 
 See [documentation site](https://olostan.github.io/project_n/). Historical documents retain prior context but the V2 documents supersede conflicting assumptions.
 
-## Synthetic development
+## Local research and synthetic development
 
-Python 3.11+, uv, ffmpeg, and Apple Silicon for the existing MLX baseline. Flutter and React clients are experimental. No personal data, cloud inference or external model telemetry.
+Python 3.11+, uv, ffmpeg, and Apple Silicon for the existing MLX baseline. Flutter and React clients are experimental. Keep private data outside source checkouts and development tools. No cloud inference or external model telemetry.
 
 ```bash
 uv sync --extra dev
@@ -43,7 +44,7 @@ uv run pytest
 PROJECT_N_SYNTHETIC_ONLY=1 uv run uvicorn server.main:app --host 127.0.0.1
 ```
 
-The synthetic demo uses ephemeral stores and a mock keychain. It is not an encrypted persistent notebook and cannot establish clinical safety. Do not expose it to the LAN. No real-data training or model activation until the WP1/WP2 safety and scientific gates are satisfied.
+The synthetic demo uses ephemeral stores and a mock keychain. It is not a persistent notebook and cannot establish clinical safety. Do not expose it to the LAN. For operator-authorized personal audio, use the standalone local path described in the [trusted local research contract](docs/LOCAL_RESEARCH.md). Future unattended local experiments do not require application-level encryption or Keychain. Candidate activation remains disabled; legacy real-data training remains disabled because its feature representation is invalid.
 
 ## Contributing
 

@@ -21,6 +21,7 @@ def test_legacy_activation_is_quarantined() -> None:
     assert response.status_code == 409
     assert client.post("/api/v1/models/rollback").status_code == 409
 
+
 def test_legacy_pass_flags_are_not_exposed_as_evidence() -> None:
     db = get_db()
     with db:

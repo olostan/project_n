@@ -4,7 +4,7 @@ These rules supersede conflicting legacy specifications. See [vision](https://gi
 
 ## Invariant 1: privacy and local execution
 
-Personal media, observations, embeddings, metadata, hypotheses and clinical information remain in an explicitly authorized local private environment. No cloud inference, telemetry, external model downloads during personal processing or private data in Git/CI/development prompts. Import scans alone do not enforce network isolation. Verify OS-backed keys, encrypted persistent media and metadata, authenticated transport, authorization, retention/deletion, backup and recovery before enabling personal data. Current server is synthetic-only and explicitly opt-in. Mock/in-memory providers are never production storage.
+Personal media, observations, embeddings, metadata, hypotheses and clinical information stay within the operator-authorized local environment. No external inference, telemetry or personal data in Git/CI/development prompts. The trusted single-user OS account and private data directory are the default boundary; FileVault or equivalent is recommended. Keychain, biometric prompts, two-key vaults and application-level encryption are optional and must never block authorized unattended local extraction, indexing, inference or experimental training. Separate network-facing access from local computation. Test network behavior; import scans alone do not establish isolation. Require durable storage and explicit deletion/recovery behavior for personal use; do not claim the ephemeral legacy server provides these. See [local research contract](https://github.com/olostan/project_n/blob/main/docs/LOCAL_RESEARCH.md).
 
 ## Invariant 2: measured hardware resource admission
 
@@ -12,7 +12,7 @@ Measure actual RAM, accelerator allocations, latency, context and headroom. Boun
 
 ## Invariant 3: frozen foundation models by default
 
-Foundation encoders and generators remain frozen in normal operation. Explicit experimental training requires a reproducible candidate, privacy gate and independent evaluation. No autonomous weight updates to accepted inference.
+Foundation encoders and generators remain frozen in normal operation. Authorized local experimental training can run unattended; record reproducible candidate lineage. Independent evaluation is required for accepting a candidate into caregiver-facing inference, not for running an experiment. No autonomous weight updates to accepted inference.
 
 ## Invariant 4: preserve sensory information
 

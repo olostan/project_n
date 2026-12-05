@@ -73,6 +73,7 @@ nav:
   - Home: index.md
   - Project N 2.0:
       - Vision: VISION_V2.md
+      - Trusted Local Research: LOCAL_RESEARCH.md
       - Evaluation Contract: EVALUATION_V2.md
       - Roadmap: ROADMAP_V2.md
   - Historical Scientific Whitepaper: WHITE_PAPER.md

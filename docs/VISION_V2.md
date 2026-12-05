@@ -15,7 +15,7 @@ Build a free, local-first observational companion that helps a person and their 
 5. Semantic memory: versioned pattern IDs, alternative hypotheses, contradictory observations, provenance and uncertainty. Pattern occurrence is not proof of communicative intent. Cluster splitting/merging must preserve historical identity and evidence.
 6. Local cognition: frozen multimodal models may propose timestamped observable descriptions and synthesize retrieved evidence. Schema validation and evidence references are necessary but not sufficient for factual accuracy; human review and abstention remain essential. Do not pass unsupported hypotheses as facts, and never allow a model to execute actions or override safety/privacy policy.
 7. Presentation: first show directly observed events and matched clips, then caregiver reports, associations and clearly labeled hypotheses, including counterexamples. A useful interface must work when no model is installed, all models abstain, or a sensor fails.
-8. Consolidation: optional local background jobs identify recurrence, drift, counterexamples and high-value neutral annotation questions. Initially update indexes and hypothesis records only. Candidate parameter learning is a separate reproducible research activity, never an automatic deployment.
+8. Consolidation: unattended local background jobs identify recurrence, drift, counterexamples and high-value neutral annotation questions. Initially update indexes and hypothesis records only. Candidate parameter learning may run autonomously as a separate reproducible local research activity, never an automatic deployment.
 
 ### Time and representation contracts
 
@@ -30,6 +30,10 @@ Resource admission must account for actual host RAM, measured peak allocations, 
 ### Personal learning
 
 Start with unsupervised or weakly supervised recurring motifs across sessions; use neutral IDs rather than names implying meaning. Separate who produced a signal, whether it recurs, when it occurs, how others responded and whether independent confirmation exists. Store alternative hypotheses and contrary examples. Review questions should maximize expected information gain subject to annotation burden, never seek confirmation of an AI-suggested intent. Use cross-day reproducibility and negative controls before interpreting clusters. Do not treat observer agreement as access to internal experience.
+
+### Trusted local operation
+
+The primary profile is a trusted single-user local machine. Authorized jobs may directly access a private filesystem data root and run unattended without Keychain, separate review keys, biometrics or an encryption service. Prefer OS permissions and volume encryption. Optional hardened deployment and mobile/network access are separate from local execution and must not delay it. The host may be online; private-data processing is local and external inference/telemetry is prohibited. See the [operating contract](LOCAL_RESEARCH.md).
 
 ### Safety
 
