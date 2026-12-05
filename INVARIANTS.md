@@ -1,6 +1,6 @@
 # Project N: binding system and research invariants (V2)
 
-These rules supersede conflicting legacy specifications. See [vision](docs/VISION_V2.md), [evaluation](docs/EVALUATION_V2.md) and [roadmap](docs/ROADMAP_V2.md). Requirements for future private use are not claims of present implementation.
+These rules supersede conflicting legacy specifications. See [vision](https://github.com/olostan/project_n/blob/main/docs/VISION_V2.md), [evaluation](https://github.com/olostan/project_n/blob/main/docs/EVALUATION_V2.md) and [roadmap](https://github.com/olostan/project_n/blob/main/docs/ROADMAP_V2.md). Requirements for future private use are not claims of present implementation.
 
 ## Invariant 1: privacy and local execution
 
@@ -44,4 +44,4 @@ Prefer MLX on Apple Silicon; allow reviewed local runtime adapters based on meas
 
 ## Verification
 
-Maintain executable regression tests, synthetic fixtures, failure-path tests and documentation reconciliation. Technical verification is not clinical validation. See [roadmap](docs/ROADMAP_V2.md) for gated acceptance.
+Maintain executable regression tests, synthetic fixtures, failure-path tests and documentation reconciliation. Technical verification is not clinical validation. See [roadmap](https://github.com/olostan/project_n/blob/main/docs/ROADMAP_V2.md) for gated acceptance.

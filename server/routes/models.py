@@ -21,8 +21,22 @@ def list_checkpoints(
 ) -> dict[str, Any]:
     """Return the historical registry; flags are not valid activation evidence."""
     cursor = db.execute("SELECT * FROM model_checkpoints ORDER BY ROWID DESC")
-    checkpoints = [dict(r) for r in cursor.fetchall()]
-    return {"checkpoints": checkpoints, "total": len(checkpoints)}
+    checkpoints = [
+        {
+            **dict(row),
+            "legacy_evaluation_status": row["evaluation_status"],
+            "evaluation_status": "pending",
+            "is_production": 0,
+            "activation_eligible": False,
+            "retrieval_mrr": None,
+            "holdout_coverage": None,
+            "ece_score": None,
+            "distress_cases_evaluated": 0,
+            "zero_distress_misses": None,
+        }
+        for row in cursor.fetchall()
+    ]
+    return {"checkpoints": checkpoints, "total": len(checkpoints), "activation_enabled": False}
 
 
 @router.post("/promote")

@@ -1,6 +1,6 @@
 # Project N: engineering and research agent instructions
 
-Read [binding invariants](INVARIANTS.md), [vision](docs/VISION_V2.md), [evaluation](docs/EVALUATION_V2.md), [roadmap](docs/ROADMAP_V2.md) and [engineering standards](ENGINEERING_STANDARDS.md) before changing code. V2 documents supersede conflicting historical Phase 0–5 requirements.
+Read [binding invariants](https://github.com/olostan/project_n/blob/main/INVARIANTS.md), [vision](https://github.com/olostan/project_n/blob/main/docs/VISION_V2.md), [evaluation](https://github.com/olostan/project_n/blob/main/docs/EVALUATION_V2.md), [roadmap](https://github.com/olostan/project_n/blob/main/docs/ROADMAP_V2.md) and [engineering standards](https://github.com/olostan/project_n/blob/main/ENGINEERING_STANDARDS.md) before changing code. V2 documents supersede conflicting historical Phase 0–5 requirements.
 
 - Operate only on source code, synthetic fixtures and public literature; never request, inspect, transmit or commit personal recordings, transcripts, features, clinical notes or personalized memory. Keep any future private-data runtime isolated from development agents.
 - Adopt this repository into DevCadence as brownfield; do not add DevCadence as an application dependency. Work from an exact accepted commit, explicit work package and acceptance contract. Record assumptions, evidence, alternative approaches and unresolved issues. Avoid unbounded review loops and concurrent heavy jobs.

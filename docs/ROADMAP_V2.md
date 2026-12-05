@@ -19,7 +19,7 @@ WP1 usability feedback begins once privacy gates are verified, not after WP6. Re
 | Existing path | Status / next step |
 | --- | --- |
 | extraction, models/contracts | Retain as experimental DSP/pose baseline; verify physical units, time alignment, source attribution, masking and quality against known signals |
-| models/projection, clip_encoder | Legacy experiment; train/infer feature mismatch and untrained pooling mean no deployment |
+| models/projection, clip_encoder | Legacy experiment; historical train/infer mismatch; uniform deterministic pooling replaces random initialization but does not establish validity |
 | training/splitter | Historical episode-count split and mutable holdout; replace with explicit immutable manifests and session/time replay |
 | training/train_projection | Synthetic tensor smoke tests only; retire mean-filled real-data training until actual feature storage exists |
 | training/evaluate_candidate | Quarantined: previously scored stored embeddings without evaluating weights, mixed holdout neighbors, conflated similarity with probability |

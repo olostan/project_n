@@ -111,4 +111,4 @@ def test_four_layer_output_suppression_on_distress() -> None:
     assert l2["status"] == "suppressed_due_to_anomaly"
     assert len(l2["matches"]) == 0
     assert "suppressed" in l2["explanation"].lower()
-    assert "elevated" in out["parent_view_text"].lower()
+    assert "configured signal deviation" in out["parent_view_text"].lower()

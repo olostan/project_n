@@ -1,7 +1,7 @@
 """
 Project N: Apple MLX Metric Projection Head Training Pipeline.
 Trains the 128-dimensional metric projection head using triplet margin loss,
-gradient clipping, forward-chaining splits, and registers checkpoint metadata.
+gradient clipping on synthetic tensors, and registers experimental checkpoints.
 """
 
 import sqlite3
@@ -13,7 +13,6 @@ import mlx.nn as nn
 import mlx.optimizers as opt
 import numpy as np
 
-from models.contracts import ACOUSTIC_LATENT_D, KINEMATIC_LATENT_D
 from models.projection import MetricProjectionHead
 
 

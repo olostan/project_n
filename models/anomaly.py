@@ -91,8 +91,8 @@ class AcuteDistressAnomalyDetector:
                 "flinch_guarding": flinch_guarding,
             },
             "recommendation": (
-                "PHYSICAL COMFORT CHECK SUGGESTED: Bioacoustic or kinematic signals deviate from calibrated baseline. "
-                "Prompt caregiver to check physical comfort, hydration, temperature, or sensory environment. "
+                "CONFIGURED SIGNAL DEVIATION: Bioacoustic or kinematic signals deviate from calibrated baseline. "
+                "This experimental signal monitor cannot assess or exclude pain, illness, or distress. "
                 "Behavioral and sensory interpretations are suppressed."
                 if is_anomaly
                 else "No configured signal deviation was detected. This does not assess or exclude pain, illness, or distress."

@@ -72,6 +72,8 @@ def health_check(
         "peak_metal_memory_gb": round(peak_gb, 3),
         "checkpoint_id": ckpt_id,
         "is_trained": analysis.projection_head.is_trained,
+        "runtime_mode": "synthetic_only",
+        "model_activation_enabled": False,
     }
 
 

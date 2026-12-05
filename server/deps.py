@@ -188,7 +188,6 @@ def get_analysis_service() -> AnalysisService:
     return _analysis_service
 
 
-
 def verify_auth_token(authorization: str | None = Header(default=None)) -> str:
     """Verifies local paired Bearer token and enforces expiration."""
     if not authorization or not authorization.startswith("Bearer "):
