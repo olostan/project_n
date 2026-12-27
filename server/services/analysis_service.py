@@ -372,7 +372,6 @@ class AnalysisService:
                 "observed_f0_mean": mean_f0,
                 "observed_motion_rhythm_hz": mean_rhythm,
                 "antecedent_id": antecedent_id,
-                "action_offered": dyadic_suggestions["suggested_actions"][0],
                 "metric_embedding": metric_embedding,
             }
         )

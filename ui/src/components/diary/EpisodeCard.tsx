@@ -68,7 +68,7 @@ export const EpisodeCard: React.FC<EpisodeCardProps> = ({
           <span className="text-sky-400 text-xs font-medium">
             {episode.action_performed
               ? `Action: ${episode.action_performed.replace(/_/g, " ")}`
-              : `Offered: ${episode.action_offered.replace(/_/g, " ")}`}
+              : `Offered: ${episode.action_offered?.replace(/_/g, " ") || "not recorded"}`}
           </span>
         </div>
         {episode.antecedent_notes && (

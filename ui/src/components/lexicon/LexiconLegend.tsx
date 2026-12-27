@@ -18,7 +18,7 @@ export const ACTION_CLUSTER_COLORS: Record<string, string> = {
 export const LexiconLegend: React.FC = () => {
   return (
     <div className="flex flex-wrap items-center gap-3 p-3 bg-slate-900/80 border border-slate-800 rounded-lg text-xs">
-      <span className="font-semibold text-slate-300">Cluster Color Map:</span>
+      <span className="font-semibold text-slate-300">Recorded Action:</span>
       {Object.entries(ACTION_CLUSTER_COLORS).map(([action, color]) => (
         <div key={action} className="flex items-center gap-1.5 text-[11px] text-slate-400 capitalize">
           <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }} />

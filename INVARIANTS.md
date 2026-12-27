@@ -40,7 +40,7 @@ Version dataset, encoder, feature, model, calibration and index artifacts. For e
 
 ## Invariant 10: backend neutrality, local runtime
 
-Prefer MLX on Apple Silicon; allow reviewed local runtime adapters based on measured capability, license, isolation and benchmark evidence. Existing code and CI retain the stricter no-cloud/no-PyTorch-import gate until an adapter-specific isolation and verification design is accepted. No remote endpoint may receive private data.
+The core runs on CPU without an accelerator framework. MLX on Apple Silicon and llama.cpp on NVIDIA GPUs are optional; allow other reviewed local runtime adapters based on measured capability, license, isolation and benchmark evidence. Existing code and CI retain the stricter no-cloud/no-PyTorch-import gate until an adapter-specific isolation and verification design is accepted. No remote endpoint may receive private data.
 
 ## Verification
 

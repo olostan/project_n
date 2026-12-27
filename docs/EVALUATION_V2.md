@@ -15,11 +15,26 @@ Normative research protocol; supersedes the [legacy protocol](evaluation_protoco
 | H7 | Longitudinal memory helps | Current episode only vs timestamp-available historical evidence |
 | H8 | Active learning reduces annotation work | Neutral targeted questions vs ordinary annotation, measure burden and agreement |
 
+### Primary question and decision rule
+
+**H1 is primary. H2-H8 are exploratory** until H1 is answered: with a small single-participant dataset, eight equal hypotheses would produce false positives.
+
+- **Unit.** One reviewed vocal segment whose source is marked as the person. Calendar day is the independent unit for splitting and resampling.
+- **Relevant match.** Two segments from different days that a reviewer, without seeing model output, judged to be the same kind of sound. This is a judgement of similarity, not meaning. Re-review a sample later to measure the reviewer's own consistency.
+- **Measure.** Precision among the five nearest neighbours, taken only from other days.
+- **Comparators.** Labels shuffled within day; metadata only (camera, hour, loudness, duration); and nuisance prediction of camera and day from the same features.
+- **Provisional minimum.** At least 10 recording days, and at least 3 kinds of sound each seen on 4 or more days. Below that, report "not enough data".
+- **Provisional decision.** Supported when the lower 95% bound, resampled by day, exceeds both the shuffled and the metadata-only results. Otherwise report not supported or inconclusive.
+
+These values are provisional. Fix them in a dated protocol version before scoring the sealed days, using development days only.
+
 A no-ML chronological diary and metadata-only retrieval are mandatory baselines. Each experiment adds one capability at a time, includes negative controls and modality ablations, and reports latency, peak memory, missingness and sample counts. Negative or inconclusive findings are successful research deliverables. Do not change the success threshold after seeing results without recording a new protocol version.
 
 ## Data and time
 
-Each immutable dataset manifest contains pseudonymous episode/session IDs, capture interval, observation/annotation availability times, source and feature digests, consent eligibility, extraction version and group/split assignment. It stays in the private data environment, not Git or agent prompts. Deletion supersedes a snapshot and invalidates dependent results; never preserve deleted child data for reproducibility. No child data may enter public benchmarks, CI or development agents.
+Each immutable dataset manifest contains pseudonymous episode/session IDs, capture interval, observation/annotation availability times, source and feature digests, consent eligibility, extraction version and group/split assignment. It stays in the private data environment, not Git or agent prompts. Deletion supersedes a snapshot and invalidates dependent results; never preserve deleted child data for reproducibility. No private child data may enter public benchmarks, CI or development agents.
+
+Published research datasets do not replace the person's own recordings and say nothing about what their sounds mean. An openly licensed, consented dataset may be used only to check that the evaluation code detects leakage and handles cross-day splits, and only after the project owner approves that dataset by name. None is approved yet.
 
 For each query cutoff, the training corpus, normalization, clustering, index, prompts, calibration and reference annotations may only depend on information available strictly before that cutoff. Query observations may be available at the cutoff; outcomes and later corrections are for scoring only. Partition by complete session and calendar day in a declared timezone; use temporal buffers for near-duplicate episodes. Detect overlaps and timestamp ambiguity; reject invalid manifests. Group resampling by session/day rather than treating neighboring windows as independent. Use separate development, calibration, and sealed evaluation datasets. A holdout is an explicit fixed manifest, not a fresh filter on outcome labels. Repeated use of a holdout for tuning invalidates its independence. For sparse samples report unavailable metrics rather than zero or perfect scores.
 

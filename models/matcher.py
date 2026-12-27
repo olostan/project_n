@@ -112,16 +112,15 @@ class EpisodicPrototypeMatcher:
             candidates.append(
                 {
                     "episode_id": meta.get("episode_id", "unknown_ep"),
-                    "action_offered": meta.get("action_offered", "open_observation"),
-                    "action_performed": meta.get("action_performed")
-                    or meta.get("action_offered", "open_observation"),
+                    "action_offered": meta.get("action_offered"),
+                    "action_performed": meta.get("action_performed"),
                     "action_custom_label": meta.get("action_custom_label"),
-                    "caregiver_decision": meta.get("caregiver_decision", "accepted"),
-                    "performance_status": meta.get("performance_status", "completed"),
+                    "caregiver_decision": meta.get("caregiver_decision"),
+                    "performance_status": meta.get("performance_status"),
                     "outcome_state": meta.get("outcome_state"),
                     "settled_within_sec": meta.get("settled_within_sec"),
-                    "child_response": meta.get("child_response", "none"),
-                    "response_channel": meta.get("response_channel", "none"),
+                    "child_response": meta.get("child_response"),
+                    "response_channel": meta.get("response_channel"),
                     "distance": float(dist),
                 }
             )

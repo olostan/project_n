@@ -53,6 +53,7 @@ class EpisodeRepository:
         );
         """
         defaults = {
+            "action_offered": None,
             "observed_f0_mean": None,
             "observed_motion_rhythm_hz": None,
             "eda_tonic_level": None,
@@ -65,11 +66,11 @@ class EpisodeRepository:
             "caregiver_decision": None,
             "outcome_state": None,
             "settled_within_sec": None,
-            "child_response": "none",
-            "response_channel": "none",
-            "response_independence": "none",
-            "prompt_level": "none",
-            "observer": "primary_caregiver",
+            "child_response": None,
+            "response_channel": None,
+            "response_independence": None,
+            "prompt_level": None,
+            "observer": None,
             "nccpc_instrument": "none",
             "nccpc_score": None,
             "pain_cutoff_breached": -1,
@@ -108,14 +109,14 @@ class EpisodeRepository:
     def update_outcome(
         self,
         episode_id: str,
-        action_performed: str,
-        outcome_state: str,
-        caregiver_decision: str = "accepted",
+        action_performed: str | None = None,
+        outcome_state: str | None = None,
+        caregiver_decision: str | None = None,
         settled_within_sec: int | None = None,
-        child_response: str = "none",
-        response_channel: str = "none",
-        response_independence: str = "none",
-        performance_status: str = "completed",
+        child_response: str | None = None,
+        response_channel: str | None = None,
+        response_independence: str | None = None,
+        performance_status: str | None = None,
     ) -> bool:
         """Updates caregiver observed action and resolution state."""
         sql = """

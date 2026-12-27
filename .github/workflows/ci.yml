@@ -63,9 +63,28 @@ jobs:
         run: |
           uv run mkdocs build --strict
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build Dashboard (served by the API tests)
+        working-directory: ui
+        run: |
+          npm ci
+          npm run build
+
+      - name: "Static Typing: Mypy Strict Mode"
+        run: |
+          uv run mypy compute models extraction storage server training tests
+
+      - name: "Testing: Full Hermetic Pytest Suite with Coverage Gate"
+        run: |
+          uv run pytest -v --cov=compute --cov=extraction --cov=models --cov=rag --cov=server --cov=storage --cov=training --cov-fail-under=85
+
   apple-silicon-verification:
-    name: Apple Silicon Metal Execution & Full Test Suite (macos-14)
-    runs-on: macos-14
+    name: Apple Silicon Metal Execution & Full Test Suite (macos-15)
+    runs-on: macos-15
     needs: quality-gate
 
     steps:
@@ -91,9 +110,20 @@ jobs:
         run: |
           uv sync --extra dev
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build Dashboard (served by the API tests)
+        working-directory: ui
+        run: |
+          npm ci
+          npm run build
+
       - name: "Static Typing: Mypy Strict Mode"
         run: |
-          uv run mypy models extraction storage server training tests
+          uv run mypy compute models extraction storage server training tests
 
       - name: "MLX Hardware Memory Verification"
         run: |
@@ -105,4 +135,4 @@ jobs:
 
       - name: "Testing: Full Hermetic Pytest Suite with Coverage Gate"
         run: |
-          uv run pytest -v --cov=extraction --cov=models --cov=rag --cov=server --cov=storage --cov=training --cov-fail-under=85
+          uv run pytest -v --cov=compute --cov=extraction --cov=models --cov=rag --cov=server --cov=storage --cov=training --cov-fail-under=85

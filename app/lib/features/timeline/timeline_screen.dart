@@ -59,7 +59,7 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
                 final antecedent = ep['antecedent_id'] ?? 'unknown';
                 final durationSec = ((ep['duration_ms'] ?? 5000) / 1000)
                     .round();
-                final action = ep['action_offered'] ?? 'open_observation';
+                final action = ep['action_offered'] ?? 'not recorded';
                 final outcome = ep['outcome_state'] ?? 'pending review';
                 final nccpc = ep['nccpc_score'];
 

@@ -24,7 +24,7 @@ def test_audio_snr_computation() -> None:
     silence = np.zeros(48000, dtype=np.float32)
     assert compute_audio_snr_db(silence) == 0.0
 
-    # 2. Stationary tone: P90 ~= P10, so SNR < 12.0 dB
+    # 2. Stationary tone: no quiet moment, so the estimate is near 0 dB whatever the real SNR
     stationary = generate_stationary_audio_clip(duration_sec=2.0)
     assert compute_audio_snr_db(stationary) < 12.0
 
@@ -44,11 +44,22 @@ def test_audio_clipping_ratio() -> None:
     assert abs(compute_audio_clipping_ratio(clipped) - 0.10) < 1e-4
 
 
+def test_sustained_hum_is_kept_with_unestimable_snr() -> None:
+    report = evaluate_signal_quality(
+        audio_pcm=generate_stationary_audio_clip(duration_sec=5.0),
+        mean_pose_confidence=0.85,
+        mean_flow_velocity=10.0,
+    )
+    assert report.audio_valid
+    assert not report.snr_estimable
+    assert report.to_dict()["snr_estimable"] is False
+
+
 def test_signal_quality_individual_gate_breaches() -> None:
     clean_audio = generate_realistic_audio_clip(duration_sec=2.0)
 
     # Gate 1 breach: Low SNR (< 12 dB)
-    low_snr_audio = generate_stationary_audio_clip(duration_sec=2.0)
+    low_snr_audio = np.random.default_rng(0).normal(0, 0.05, 96000).astype(np.float32)
     rep1 = evaluate_signal_quality(
         audio_pcm=low_snr_audio,
         mean_pose_confidence=0.85,

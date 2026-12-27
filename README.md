@@ -31,7 +31,7 @@ See [documentation site](https://olostan.github.io/project_n/). Historical docum
 
 ## Local research and synthetic development
 
-Python 3.11+, uv, ffmpeg, and Apple Silicon for the existing MLX baseline. Flutter and React clients are experimental. Keep private data outside source checkouts and development tools. No cloud inference or external model telemetry.
+Python 3.11 or 3.12, uv and ffmpeg, on Linux or macOS. The audio path needs no GPU, MLX or video libraries; the legacy MLX experiments use the CPU backend on Linux. Flutter and React clients are experimental. Keep private data outside source checkouts and development tools. No cloud inference or external model telemetry.
 
 ```bash
 uv sync --extra dev
