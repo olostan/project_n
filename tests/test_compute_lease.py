@@ -2,8 +2,9 @@
 
 import json
 import socket
+import tempfile
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
@@ -41,11 +42,13 @@ Start = Callable[..., FakeDaemon]
 
 
 @pytest.fixture
-def daemon(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Start:
-    path = tmp_path / "d.sock"
-    monkeypatch.setenv("PROJECT_N_COMPUTE_COORDINATOR", "resource-leased")
-    monkeypatch.setenv("RLEASE_SOCKET", str(path))
-    return lambda replies, drop=False: FakeDaemon(path, replies, drop)
+def daemon(monkeypatch: pytest.MonkeyPatch) -> Iterator[Start]:
+    # macOS limits socket paths to 104 bytes, which pytest's tmp_path exceeds.
+    with tempfile.TemporaryDirectory(dir="/tmp") as directory:
+        path = Path(directory) / "d.sock"
+        monkeypatch.setenv("PROJECT_N_COMPUTE_COORDINATOR", "resource-leased")
+        monkeypatch.setenv("RLEASE_SOCKET", str(path))
+        yield lambda replies, drop=False: FakeDaemon(path, replies, drop)
 
 
 def test_default_needs_no_daemon(monkeypatch: pytest.MonkeyPatch) -> None:
