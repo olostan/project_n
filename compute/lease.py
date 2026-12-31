@@ -5,20 +5,17 @@ The default, ``none``, always grants. Leases are cooperative scheduling, not iso
 See https://github.com/olostan/resource-leased.
 """
 
-import http.client
-import json
 import os
-import socket
 import threading
 from collections.abc import Iterator
-from contextlib import contextmanager, suppress
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
+
+import rlease
 
 OWNER = "project-n"
 # The daemon may choose devices. It may not change anything else about our processes.
 _DEVICE_VARIABLES = ("CUDA_VISIBLE_DEVICES", "CUDA_DEVICE_ORDER")
-# An unload hook may run for up to 60 seconds after the queue wait.
-_UNLOAD_MARGIN_SEC = 90
 
 
 class LeaseBusyError(Exception):
@@ -35,38 +32,6 @@ class Lease:
 
     env: dict[str, str] = field(default_factory=dict)
     lost: threading.Event = field(default_factory=threading.Event)
-
-
-class _UnixConnection(http.client.HTTPConnection):
-    def __init__(self, path: str, timeout: float) -> None:
-        super().__init__("localhost", timeout=timeout)
-        self._path = path
-
-    def connect(self) -> None:
-        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        self.sock.settimeout(self.timeout)
-        self.sock.connect(self._path)
-
-
-def _socket_path() -> str:
-    if path := os.getenv("RLEASE_SOCKET"):
-        return path
-    if runtime_dir := os.getenv("XDG_RUNTIME_DIR"):
-        return os.path.join(runtime_dir, "resource-leased.sock")
-    return f"/tmp/resource-leased-{os.getuid()}.sock"
-
-
-def _await_grant(response: http.client.HTTPResponse, resource: str) -> dict[str, str]:
-    while line := response.readline():
-        reply = json.loads(line)
-        if reply.get("acquired"):
-            env = reply.get("env") or {}
-            return {key: str(env[key]) for key in _DEVICE_VARIABLES if key in env}
-        if reply.get("error") == "busy":
-            raise LeaseBusyError(f"{resource} is busy")
-        if not reply.get("queued"):
-            raise LeaseUnavailableError(f"lease refused: {reply.get('error', 'unknown')}")
-    raise LeaseUnavailableError("coordinator closed the connection before granting")
 
 
 @contextmanager
@@ -86,47 +51,21 @@ def lease(
     if coordinator != "resource-leased":
         raise LeaseUnavailableError(f"unknown coordinator: {coordinator}")
 
-    request = {
-        "resource": resource,
-        "use": use,
-        "owner": OWNER,
-        "priority": priority,
-        "ttl": f"{ttl_sec}s",
-        "wait": f"{wait_sec}s",
-        "hold_connection": True,
-        "progress": True,
-    }
-    connection = _UnixConnection(_socket_path(), timeout=wait_sec + _UNLOAD_MARGIN_SEC)
-    try:
-        connection.request("POST", "/v1/acquire", json.dumps(request))
-        stream = connection.sock
-        response = connection.getresponse()
-        env = _await_grant(response, resource)
-    except (LeaseBusyError, LeaseUnavailableError):
-        connection.close()
-        raise
-    except (OSError, http.client.HTTPException, ValueError) as error:
-        connection.close()
-        raise LeaseUnavailableError(f"coordinator unreachable: {type(error).__name__}") from error
-
-    held = Lease(env=env)
-    releasing = threading.Event()
-    stream.settimeout(None)
-
-    def watch() -> None:
-        with suppress(OSError, http.client.HTTPException, ValueError):
-            response.readline()  # Any line, or the end of the stream, means the lease is gone.
-        if not releasing.is_set():
-            held.lost.set()
-
-    watcher = threading.Thread(target=watch, daemon=True)
-    watcher.start()
-    try:
-        yield held
-    finally:
-        releasing.set()
-        with suppress(OSError):
-            stream.shutdown(socket.SHUT_RDWR)  # Closing the stream releases the lease.
-        watcher.join(timeout=5)
-        response.close()
-        connection.close()
+    with ExitStack() as stack:
+        try:
+            held = stack.enter_context(
+                rlease.lease(
+                    resource,
+                    use=use,
+                    wait=wait_sec,
+                    ttl=ttl_sec,
+                    priority=priority,
+                    owner=OWNER,
+                )
+            )
+        except rlease.Busy as error:
+            raise LeaseBusyError(f"{resource} is busy") from error
+        except rlease.Error as error:
+            raise LeaseUnavailableError(f"no lease for {resource}: {error}") from error
+        env = {key: held.env[key] for key in _DEVICE_VARIABLES if key in held.env}
+        yield Lease(env=env, lost=held.lost)

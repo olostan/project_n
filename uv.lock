@@ -2176,6 +2176,7 @@ dependencies = [
     { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "opencv-contrib-python-headless" },
     { name = "pydantic" },
+    { name = "rlease" },
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "soundfile" },
@@ -2225,6 +2226,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.6.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0.0" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5.0.0" },
+    { name = "rlease", specifier = ">=0.1.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.4.0" },
     { name = "scipy", specifier = ">=1.12.0" },
     { name = "soundfile", specifier = ">=0.12.0" },
@@ -2648,6 +2650,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/c0/8f/0722ca900cc807c13a6a0c696dacf35430f72e0ec571c4275d2371fca3e9/rich-15.0.0.tar.gz", hash = "sha256:edd07a4824c6b40189fb7ac9bc4c52536e9780fbbfbddf6f1e2502c31b068c36", size = 230680, upload-time = "2026-04-12T08:24:00.75Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/82/3b/64d4899d73f91ba49a8c18a8ff3f0ea8f1c1d75481760df8c68ef5235bf5/rich-15.0.0-py3-none-any.whl", hash = "sha256:33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb", size = 310654, upload-time = "2026-04-12T08:24:02.83Z" },
+]
+
+[[package]]
+name = "rlease"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/fc/43/04326d92567bc778fa20423a9254077fa18e915c608c59c8a4686bc81e23/rlease-0.1.0.tar.gz", hash = "sha256:806218e5908c7b2e14633a149cab77bb70aa3e50194273d36a85ed3831889fee", size = 10972, upload-time = "2026-12-28T18:07:47.097810Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/04/fd/9faa3f9f2f5c3900b19b6e7ec2e00da27117410064dcc7c1383cb0cc2a22/rlease-0.1.0-py3-none-any.whl", hash = "sha256:a6ad3944927b4a70f1c2f0ff7ccb51e40b96ed151bbf47552c92c56b1710ccc5", size = 10313, upload-time = "2026-12-28T18:07:46.263162Z" },
 ]
 
 [[package]]

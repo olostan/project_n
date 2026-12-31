@@ -6,35 +6,57 @@ import tempfile
 import threading
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import BinaryIO
 
 import pytest
 
 from compute.lease import LeaseBusyError, LeaseUnavailableError, lease
 
-GRANT = {"acquired": True, "env": {"CUDA_VISIBLE_DEVICES": "1", "LD_PRELOAD": "unwanted"}}
+GRANT = {
+    "acquired": True,
+    "lease": {"lease_id": "abc", "resource": "llm"},
+    "env": {"CUDA_VISIBLE_DEVICES": "1", "LD_PRELOAD": "unwanted"},
+}
 
 
 class FakeDaemon:
     def __init__(self, path: Path, replies: list[dict[str, object]], drop: bool = False) -> None:
         self.request: dict[str, object] = {}
+        self.released: dict[str, object] = {}
         self.client_closed = threading.Event()
         self._replies, self._drop = replies, drop
         self._server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         self._server.bind(str(path))
-        self._server.listen(1)
+        self._server.listen(2)
         threading.Thread(target=self._serve, daemon=True).start()
+
+    @staticmethod
+    def _read(reader: BinaryIO) -> dict[str, object]:
+        length = 0
+        while (line := reader.readline().strip()) != b"":
+            if line.lower().startswith(b"content-length:"):
+                length = int(line.split(b":")[1])
+        body: dict[str, object] = json.loads(reader.read(length))
+        return body
+
+    @staticmethod
+    def _reply(client: socket.socket, replies: list[dict[str, object]]) -> None:
+        body = "".join(json.dumps(reply) + "\n" for reply in replies)
+        client.sendall(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n" + body.encode())
 
     def _serve(self) -> None:
         client, _ = self._server.accept()
         with client, client.makefile("rb") as reader:
-            length = 0
-            while (line := reader.readline().strip()) != b"":
-                if line.lower().startswith(b"content-length:"):
-                    length = int(line.split(b":")[1])
-            self.request = json.loads(reader.read(length))
-            body = "".join(json.dumps(reply) + "\n" for reply in self._replies)
-            client.sendall(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n" + body.encode())
-            if not self._drop and reader.read() == b"":
+            self.request = self._read(reader)
+            self._reply(client, self._replies)
+            if self._drop or not any(reply.get("acquired") for reply in self._replies):
+                return
+            # A granted lease is released by a second request, then the stream is closed.
+            release, _ = self._server.accept()
+            with release, release.makefile("rb") as release_reader:
+                self.released = self._read(release_reader)
+                self._reply(release, [{"released": True}])
+            if reader.read() == b"":
                 self.client_closed.set()
 
 
@@ -68,6 +90,7 @@ def test_waits_in_queue_then_releases(daemon: Start) -> None:
     assert fake.request["use"] == "qwen4-vision"
     assert fake.request["owner"] == "project-n"
     assert fake.request["hold_connection"] is True
+    assert fake.released == {"resource": "llm", "token": "abc"}
 
 
 def test_reports_a_lost_lease(daemon: Start) -> None:
