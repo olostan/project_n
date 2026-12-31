@@ -23,7 +23,19 @@ Use capture time and availability time independently; a later annotation of an o
 
 ### Model and framework policy
 
-MLX is preferred for Apple Silicon, not mandatory. Python scientific code and FastAPI/Flutter/React are retained where useful. Permit isolated verified local CPU/GPU inference adapters (MLX, ONNX Runtime, other local runtimes after review); no cloud inference or external model telemetry. Provision pinned weights and dependencies separately from private-data processing. Model capabilities are measured, not inferred from family names or parameter count. Candidate families: Qwen 4 multimodal checkpoints for visual context and grounded rendering, audio-aware models such as Qwen3-Omni, BEATs or other self-supervised audio encoders, DINOv3 or alternative frozen visual encoders, and explicit pose/DSP. Verify modality support, license, quantization quality, local runtime compatibility and memory/latency before selection. Do not assume sparse active parameters equal total resident memory. Do not assume language models preserve non-speech vocal structure. No specific model is required for the diary.
+The core (import, extraction, storage, diary, retrieval) runs on an ordinary CPU, on Linux or macOS, without MLX. Accelerators are optional adapters: MLX on Apple Silicon, llama.cpp or ONNX Runtime on NVIDIA GPUs. Python, FastAPI, Flutter and React are retained where useful. No cloud inference or external model telemetry. A model server that receives private data must listen on loopback only, and must not log content. Provision pinned weights separately from private-data processing.
+
+Model capabilities are measured, not inferred from family names or parameter count. Candidates as of December 2026, none of them validated for this population:
+
+| Purpose | Candidates | Known limits |
+| --- | --- | --- |
+| Visual context, evidence-bound rendering | Qwen4-35B-A3B through llama.cpp | Text, image and video input; its model card lists no audio input |
+| Vocal similarity | DSP baseline first; then BEATs, HuBERT, BabyHuBERT, Perch 2.0 | Speech models can encode who is vocalizing better than what differs between sounds |
+| Who made the sound | BabyHuBERT voice-type model, plus caregiver review | Trained on recordings of younger children |
+| Audio description | Qwen3-Omni and other audio language models | Experimental only: open models score poorly on acoustic attributes even for speech |
+| Movement | Pose and optical flow, compared side by side | Landmarks can miss repetitive movement |
+
+Do not assume sparse active parameters equal resident memory, or that language models preserve non-speech vocal structure. The diary requires no model.
 
 Resource admission must account for actual host RAM, measured peak allocations, OS headroom, competing workloads, and cancellation; use bounded context, sampling and sequential residency. No hardcoded hardware-specific capacity is a scientific invariant. Existing MLX limits remain conservative legacy test defaults until replaced by verified profiles.
 
@@ -44,7 +56,10 @@ This is observational research software, not a diagnostic or monitoring device. 
 - [ASHA AAC practice guidance](https://www.asha.org/practice-portal/professional-issues/augmentative-and-alternative-communication): independent individualized communication support.
 - [BEATs](https://proceedings.mlr.press/v202/chen23ag.html): general audio representation candidate, not validation for this population.
 - [DINOv3](https://arxiv.org/abs/2508.10104): general visual representation candidate.
-- [Qwen3-Omni](https://arxiv.org/abs/2509.17765): candidate audio-visual foundation model.
+- [Qwen3-Omni](https://arxiv.org/abs/2509.17765): candidate audio-visual foundation model; see [measured limits of open audio language models](https://arxiv.org/abs/2611.11573) (preprint).
+- [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B): candidate visual model.
+- [BabyHuBERT](https://arxiv.org/abs/2509.15001): speech representation trained on child-centred recordings.
+- [PRISM](https://arxiv.org/abs/2611.23646): repetitive-movement measurement without relying on landmarks (preprint, six participants).
 - [Original scientific background](WHITE_PAPER.md): historical clinical rationale and citations, not proof of system performance.
 
 Clinical review, actual local model benchmarks and longitudinal data are required before efficacy claims. The project is not attempting to infer consciousness, diagnose autism, or generalize a single-person model to all autistic people.

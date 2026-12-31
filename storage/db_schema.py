@@ -7,6 +7,7 @@ import contextlib
 import sqlite3
 from pathlib import Path
 
+# NULL means "not recorded". The value 'none' means someone observed that nothing happened.
 CREATE_EPISODES_TABLE = """
 CREATE TABLE IF NOT EXISTS episodes (
     id TEXT PRIMARY KEY,
@@ -30,7 +31,7 @@ CREATE TABLE IF NOT EXISTS episodes (
     )),
     antecedent_notes TEXT,
     caregiver_hypothesis TEXT,
-    action_offered TEXT NOT NULL CHECK(action_offered IN (
+    action_offered TEXT CHECK(action_offered IN (
         'quiet_refuge',
         'dimmed_lighting',
         'hydration_water',

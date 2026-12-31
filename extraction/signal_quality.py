@@ -1,7 +1,7 @@
 """
 Project N: Sensory Signal Quality Assessment and Fail-Closed Abstention Gates.
 Implements the 4 canonical signal-quality gates from docs/SPECS.md §4.2:
-1. Acoustic SNR >= 12 dB
+1. Acoustic SNR >= 12 dB, or a steady periodic sound whose SNR cannot be estimated
 2. Audio clipping <= 5%
 3. Mean pose landmark confidence >= 0.40
 4. Camera ego-motion / optical flow velocity <= 85.0 px/s
@@ -11,6 +11,10 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
+
+from extraction.periodicity import periodic_fraction
+
+MIN_STEADY_PERIODIC_FRACTION = 0.8
 
 
 @dataclass
@@ -26,6 +30,7 @@ class SignalQualityReport:
     all_modalities_failed: bool
     is_acceptable: bool
     breaches: list[str] = field(default_factory=list)
+    snr_estimable: bool = True
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -38,6 +43,7 @@ class SignalQualityReport:
             "all_modalities_failed": self.all_modalities_failed,
             "is_acceptable": self.is_acceptable,
             "breaches": self.breaches,
+            "snr_estimable": self.snr_estimable,
         }
 
 
@@ -95,17 +101,23 @@ def evaluate_signal_quality(
     clipping_limit: float = 0.05,
     min_pose_confidence: float = 0.40,
     max_flow_velocity_px_s: float = 85.0,
+    sample_rate: int = 48000,
 ) -> SignalQualityReport:
     """
     Evaluates fail-closed sensory signal quality gates across audio and video streams.
     """
-    snr_db = compute_audio_snr_db(audio_pcm)
+    snr_db = compute_audio_snr_db(audio_pcm, sample_rate)
     clipping_ratio = compute_audio_clipping_ratio(audio_pcm)
 
     breaches: list[str] = []
 
     # 1. Audio SNR Gate
-    audio_snr_valid = snr_db >= snr_threshold_db
+    # The estimate needs a quiet moment in the clip. A sustained hum has none and scores near
+    # 0 dB, so it is kept when strongly periodic. This says nothing about who or what made it.
+    snr_estimable = snr_db >= snr_threshold_db or (
+        periodic_fraction(audio_pcm, sample_rate) < MIN_STEADY_PERIODIC_FRACTION
+    )
+    audio_snr_valid = snr_db >= snr_threshold_db or not snr_estimable
     if not audio_snr_valid:
         breaches.append(
             f"Acoustic SNR ({snr_db:.1f} dB) below {snr_threshold_db:.1f} dB threshold."
@@ -148,4 +160,5 @@ def evaluate_signal_quality(
         all_modalities_failed=all_failed,
         is_acceptable=is_acceptable,
         breaches=breaches,
+        snr_estimable=snr_estimable,
     )

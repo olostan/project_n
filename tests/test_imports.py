@@ -19,6 +19,7 @@ FORBIDDEN_PREFIXES = (
 )
 
 SCAN_DIRECTORIES = (
+    "compute",
     "extraction",
     "models",
     "rag",

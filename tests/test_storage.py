@@ -189,3 +189,27 @@ def test_chroma_vector_store() -> None:
     # Query with non-matching version should yield 0 results (lineage invariant)
     res_stale = store.query_episodes(test_vec, top_k=1, encoder_version_id="v2.0.0")
     assert len(res_stale["ids"]) == 0
+
+
+def test_unrecorded_fields_stay_unrecorded() -> None:
+    """An omitted observation must not be stored as an observed 'none' or as an action."""
+    repo = EpisodeRepository()
+    repo.insert_episode(
+        {
+            "id": "ep_unrecorded",
+            "vault_uri": "vault://x",
+            "encoder_version_id": "v1",
+            "captured_at": "2026-01-01T00:00:00Z",
+            "duration_ms": 5000,
+            "windows_count": 1,
+            "antecedent_id": "unknown",
+        }
+    )
+    assert repo.update_outcome("ep_unrecorded", child_response="none")
+    row = repo.get_episode("ep_unrecorded")
+    assert row is not None
+    assert row["child_response"] == "none"
+    for field in ("action_offered", "action_performed", "outcome_state", "caregiver_decision"):
+        assert row[field] is None
+    for field in ("response_channel", "response_independence", "performance_status", "observer"):
+        assert row[field] is None

@@ -118,7 +118,7 @@ export const DiaryPage: React.FC<DiaryPageProps> = ({
                 <div>
                   <span className="text-slate-500 block text-[10px]">ACTION LOG</span>
                   <strong className="text-sky-400 capitalize">
-                    {selectedEpisode.action_performed?.replace(/_/g, " ") || selectedEpisode.action_offered.replace(/_/g, " ")}
+                    {selectedEpisode.action_performed?.replace(/_/g, " ") || selectedEpisode.action_offered?.replace(/_/g, " ") || "Not recorded"}
                   </strong>
                 </div>
 

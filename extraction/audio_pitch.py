@@ -7,6 +7,7 @@ and Cepstral Peak Prominence (CPP) over a 10 ms hop (500 frames per 5.0s).
 import numpy as np
 import scipy.signal
 
+from extraction.periodicity import estimate_f0
 from models.contracts import (
     AUDIO_SAMPLE_RATE_HZ,
     PITCH_DIMENSIONS,
@@ -38,7 +39,7 @@ def extract_pitch_features(
         audio = padded
 
     hop_samples = int(sr * (PITCH_HOP_MS / 1000.0))  # 480 samples = 10 ms
-    frame_len = 2048  # Analysis window (~42 ms @ 48 kHz for reliable 50 Hz tracking)
+    frame_len = 2048  # Analysis window (~42 ms @ 48 kHz)
 
     f0_arr = np.zeros(target_frames, dtype=np.float32)
     voicing_arr = np.zeros(target_frames, dtype=np.float32)
@@ -50,8 +51,9 @@ def extract_pitch_features(
     entropy_arr = np.zeros(target_frames, dtype=np.float32)
     tilt_arr = np.zeros(target_frames, dtype=np.float32)
 
-    min_lag = int(sr / 600.0)  # 600 Hz upper pitch limit (80 samples)
-    max_lag = int(sr / 50.0)  # 50 Hz lower pitch limit (960 samples)
+    # Cepstral search range only. Shorter quefrencies carry the spectral envelope, not pitch.
+    min_lag = int(sr / 600.0)
+    max_lag = int(sr / 50.0)
 
     for i in range(target_frames):
         start = i * hop_samples
@@ -65,34 +67,12 @@ def extract_pitch_features(
         rms_db = float(20.0 * np.log10(max(rms, 1e-6)))
         rms_arr[i] = rms_db
 
-        # 2. Autocorrelation for F0 and Voicing
-        norm_factor = np.sum(frame**2) + 1e-12
-        autocorr = np.correlate(frame, frame, mode="full")[len(frame) - 1 :]
-        autocorr = autocorr / norm_factor
-
-        if len(autocorr) >= max_lag:
-            search_region = autocorr[min_lag:max_lag]
-            peak_idx = int(np.argmax(search_region)) + min_lag
-            peak_val = float(search_region[peak_idx - min_lag])
-
-            if peak_val > 0.35 and rms > 0.005:
-                # Parabolic peak interpolation on autocorrelation lags (eliminates quantization floor)
-                if 0 < peak_idx < len(autocorr) - 1:
-                    alpha = float(autocorr[peak_idx - 1])
-                    beta = float(autocorr[peak_idx])
-                    gamma = float(autocorr[peak_idx + 1])
-                    denom = alpha - 2.0 * beta + gamma
-                    delta = 0.5 * (alpha - gamma) / denom if abs(denom) > 1e-8 else 0.0
-                    refined_lag = max(float(min_lag), min(float(max_lag), float(peak_idx) + delta))
-                else:
-                    refined_lag = float(peak_idx)
-                f0_arr[i] = float(sr / refined_lag)
-                voicing_arr[i] = min(peak_val, 1.0)
-                hnr_arr[i] = float(10.0 * np.log10(max(peak_val / (1.0 - peak_val + 1e-6), 0.1)))
-            else:
-                f0_arr[i] = 0.0
-                voicing_arr[i] = 0.0
-                hnr_arr[i] = 0.0
+        # 2. F0, voicing and HNR from the normalised autocorrelation peak
+        f0, periodicity = estimate_f0(frame, sr)
+        if f0 > 0.0:
+            f0_arr[i] = f0
+            voicing_arr[i] = periodicity
+            hnr_arr[i] = float(10.0 * np.log10(max(periodicity / (1.0 - periodicity + 1e-6), 0.1)))
 
         # 3. Spectral Features (Centroid, Spread, Entropy, Tilt)
         spec = np.abs(np.fft.rfft(frame * np.hanning(len(frame)))) + 1e-12

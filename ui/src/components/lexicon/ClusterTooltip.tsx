@@ -27,7 +27,7 @@ export const ClusterTooltip: React.FC<ClusterTooltipProps> = ({ episode, x, y })
       </div>
 
       <div className="text-[11px] text-slate-300">
-        <div>Action: <strong className="text-white capitalize">{episode.action_performed?.replace(/_/g, " ") || episode.action_offered.replace(/_/g, " ")}</strong></div>
+        <div>Action: <strong className="text-white capitalize">{episode.action_performed?.replace(/_/g, " ") || episode.action_offered?.replace(/_/g, " ") || "Not recorded"}</strong></div>
         <div>Outcome: <strong className="text-emerald-400 capitalize">{episode.outcome_state?.replace(/_/g, " ") || "Unconfirmed"}</strong></div>
         {episode.observed_f0_mean && (
           <div>F₀: <strong className="text-slate-200">{Math.round(episode.observed_f0_mean)} Hz</strong></div>

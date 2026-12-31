@@ -31,30 +31,14 @@ export const OutcomeLoggerModal: React.FC<OutcomeLoggerModalProps> = ({
   episode,
   onSuccess,
 }) => {
-  const [actionPerformed, setActionPerformed] = useState<ControlledAction>(
-    episode.action_performed || episode.action_offered
-  );
-  const [caregiverDecision, setCaregiverDecision] = useState<CaregiverDecision>(
-    episode.caregiver_decision || "accepted"
-  );
-  const [outcomeState, setOutcomeState] = useState<OutcomeState>(
-    episode.outcome_state || "settled_immediately"
-  );
-  const [settledWithinSec, setSettledWithinSec] = useState<number>(
-    episode.settled_within_sec || 60
-  );
-  const [childResponse, setChildResponse] = useState<ChildResponse>(
-    episode.child_response || "none"
-  );
-  const [responseChannel, setResponseChannel] = useState<ResponseChannel>(
-    episode.response_channel || "none"
-  );
-  const [responseIndependence, setResponseIndependence] = useState<ResponseIndependence>(
-    episode.response_independence || "independent"
-  );
-  const [performanceStatus, setPerformanceStatus] = useState<PerformanceStatus>(
-    episode.performance_status || "completed"
-  );
+  const [actionPerformed, setActionPerformed] = useState<ControlledAction | null>(episode.action_performed);
+  const [caregiverDecision, setCaregiverDecision] = useState<CaregiverDecision | null>(episode.caregiver_decision);
+  const [outcomeState, setOutcomeState] = useState<OutcomeState | null>(episode.outcome_state);
+  const [settledWithinSec, setSettledWithinSec] = useState<number | null>(episode.settled_within_sec);
+  const [childResponse, setChildResponse] = useState<ChildResponse | null>(episode.child_response);
+  const [responseChannel, setResponseChannel] = useState<ResponseChannel | null>(episode.response_channel);
+  const [responseIndependence, setResponseIndependence] = useState<ResponseIndependence | null>(episode.response_independence);
+  const [performanceStatus, setPerformanceStatus] = useState<PerformanceStatus | null>(episode.performance_status);
 
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -97,10 +81,11 @@ export const OutcomeLoggerModal: React.FC<OutcomeLoggerModalProps> = ({
           <div>
             <label className="block text-slate-400 font-medium mb-1">Co-Regulatory Action Performed</label>
             <select
-              value={actionPerformed}
-              onChange={(e) => setActionPerformed(e.target.value as ControlledAction)}
+              value={actionPerformed ?? ""}
+              onChange={(e) => setActionPerformed((e.target.value || null) as ControlledAction | null)}
               className="w-full bg-slate-800 border border-slate-700 rounded-md p-2 text-slate-200"
             >
+              <option value="">Not recorded</option>
               <option value="deep_pressure_proprioceptive">Deep Pressure / Proprioceptive</option>
               <option value="hydration_water">Hydration (Water)</option>
               <option value="quiet_refuge">Quiet Refuge / Sensory Break</option>
@@ -116,10 +101,11 @@ export const OutcomeLoggerModal: React.FC<OutcomeLoggerModalProps> = ({
           <div>
             <label className="block text-slate-400 font-medium mb-1">Caregiver Decision</label>
             <select
-              value={caregiverDecision}
-              onChange={(e) => setCaregiverDecision(e.target.value as CaregiverDecision)}
+              value={caregiverDecision ?? ""}
+              onChange={(e) => setCaregiverDecision((e.target.value || null) as CaregiverDecision | null)}
               className="w-full bg-slate-800 border border-slate-700 rounded-md p-2 text-slate-200"
             >
+              <option value="">Not recorded</option>
               <option value="accepted">Accepted Suggestion</option>
               <option value="modified">Modified Action</option>
               <option value="rejected">Rejected / Different Path</option>
@@ -133,10 +119,11 @@ export const OutcomeLoggerModal: React.FC<OutcomeLoggerModalProps> = ({
           <div>
             <label className="block text-slate-400 font-medium mb-1">Observed Outcome</label>
             <select
-              value={outcomeState}
-              onChange={(e) => setOutcomeState(e.target.value as OutcomeState)}
+              value={outcomeState ?? ""}
+              onChange={(e) => setOutcomeState((e.target.value || null) as OutcomeState | null)}
               className="w-full bg-slate-800 border border-slate-700 rounded-md p-2 text-slate-200"
             >
+              <option value="">Not recorded</option>
               <option value="settled_immediately">Settled Immediately (&lt; 2 min)</option>
               <option value="settled_delayed">Settled with Delay</option>
               <option value="no_change">No Change Observed</option>
@@ -150,8 +137,8 @@ export const OutcomeLoggerModal: React.FC<OutcomeLoggerModalProps> = ({
               type="number"
               min={0}
               max={3600}
-              value={settledWithinSec}
-              onChange={(e) => setSettledWithinSec(parseInt(e.target.value) || 0)}
+              value={settledWithinSec ?? ""}
+              onChange={(e) => setSettledWithinSec(e.target.value === "" ? null : Number(e.target.value))}
               className="w-full bg-slate-800 border border-slate-700 rounded-md p-2 text-slate-200"
             />
           </div>
@@ -159,10 +146,11 @@ export const OutcomeLoggerModal: React.FC<OutcomeLoggerModalProps> = ({
           <div>
             <label className="block text-slate-400 font-medium mb-1">Action Status</label>
             <select
-              value={performanceStatus}
-              onChange={(e) => setPerformanceStatus(e.target.value as PerformanceStatus)}
+              value={performanceStatus ?? ""}
+              onChange={(e) => setPerformanceStatus((e.target.value || null) as PerformanceStatus | null)}
               className="w-full bg-slate-800 border border-slate-700 rounded-md p-2 text-slate-200"
             >
+              <option value="">Not recorded</option>
               <option value="completed">Completed</option>
               <option value="attempted_refused">Attempted / Refused</option>
               <option value="aborted">Aborted</option>
@@ -173,16 +161,17 @@ export const OutcomeLoggerModal: React.FC<OutcomeLoggerModalProps> = ({
 
         {/* Child Response & Agency (Invariant 8) */}
         <div className="p-3 bg-slate-950/60 border border-slate-800 rounded-lg flex flex-col gap-3">
-          <span className="font-semibold text-sky-400">Child Agency & Response (Ground Truth):</span>
+          <span className="font-semibold text-sky-400">Child Agency & Response (Caregiver Observation):</span>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div>
               <label className="block text-slate-400 mb-1">Child Response</label>
               <select
-                value={childResponse}
-                onChange={(e) => setChildResponse(e.target.value as ChildResponse)}
+                value={childResponse ?? ""}
+                onChange={(e) => setChildResponse((e.target.value || null) as ChildResponse | null)}
                 className="w-full bg-slate-800 border border-slate-700 rounded-md p-1.5 text-slate-200 text-xs"
               >
-                <option value="none">None</option>
+                <option value="">Not recorded</option>
+                <option value="none">None Observed</option>
                 <option value="reach">Physical Reach</option>
                 <option value="gesture">Self-Directed Gesture</option>
                 <option value="vocal_signal">Vocal Signal</option>
@@ -193,11 +182,12 @@ export const OutcomeLoggerModal: React.FC<OutcomeLoggerModalProps> = ({
             <div>
               <label className="block text-slate-400 mb-1">Channel</label>
               <select
-                value={responseChannel}
-                onChange={(e) => setResponseChannel(e.target.value as ResponseChannel)}
+                value={responseChannel ?? ""}
+                onChange={(e) => setResponseChannel((e.target.value || null) as ResponseChannel | null)}
                 className="w-full bg-slate-800 border border-slate-700 rounded-md p-1.5 text-slate-200 text-xs"
               >
-                <option value="none">None</option>
+                <option value="">Not recorded</option>
+                <option value="none">None Observed</option>
                 <option value="motor">Motor</option>
                 <option value="vocal">Vocal</option>
                 <option value="aac">AAC Speech Device</option>
@@ -207,10 +197,11 @@ export const OutcomeLoggerModal: React.FC<OutcomeLoggerModalProps> = ({
             <div>
               <label className="block text-slate-400 mb-1">Independence</label>
               <select
-                value={responseIndependence}
-                onChange={(e) => setResponseIndependence(e.target.value as ResponseIndependence)}
+                value={responseIndependence ?? ""}
+                onChange={(e) => setResponseIndependence((e.target.value || null) as ResponseIndependence | null)}
                 className="w-full bg-slate-800 border border-slate-700 rounded-md p-1.5 text-slate-200 text-xs"
               >
+                <option value="">Not recorded</option>
                 <option value="independent">Independent</option>
                 <option value="prompted">Prompted</option>
                 <option value="passive">Passive</option>

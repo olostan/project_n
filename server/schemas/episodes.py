@@ -13,11 +13,11 @@ class EpisodeResponse(BaseModel):
     duration_ms: int
     windows_count: int
     antecedent_id: str
-    action_offered: str
+    action_offered: str | None = None
     action_performed: str | None = None
     outcome_state: str | None = None
     settled_within_sec: int | None = None
-    child_response: str | None = "none"
+    child_response: str | None = None
     nccpc_score: int | None = None
     pain_cutoff_breached: int = -1
     created_at: str | None = None
@@ -47,31 +47,35 @@ class NCCPCScoringResponse(BaseModel):
 
 
 class EpisodeOutcomeRequest(BaseModel):
-    action_performed: str = Field(..., description="Intervention action performed by caregiver")
-    outcome_state: str = Field(
-        ...,
+    """Omitted fields are stored as not recorded, never as an observed default."""
+
+    action_performed: str | None = Field(
+        default=None, description="Intervention action performed by caregiver"
+    )
+    outcome_state: str | None = Field(
+        default=None,
         pattern="^(settled_immediately|settled_delayed|no_change|escalated)$",
         description="Observational outcome state",
     )
-    caregiver_decision: str = Field(
-        default="accepted",
+    caregiver_decision: str | None = Field(
+        default=None,
         pattern="^(accepted|modified|rejected|open_observation)$",
     )
     settled_within_sec: int | None = Field(default=None, ge=0)
-    child_response: str = Field(
-        default="none",
+    child_response: str | None = Field(
+        default=None,
         pattern="^(reach|gesture|vocal_signal|aac_selection|none)$",
     )
-    response_channel: str = Field(
-        default="none",
+    response_channel: str | None = Field(
+        default=None,
         pattern="^(motor|vocal|aac|none)$",
     )
-    response_independence: str = Field(
-        default="none",
+    response_independence: str | None = Field(
+        default=None,
         pattern="^(independent|prompted|passive|refusal|none)$",
     )
-    performance_status: str = Field(
-        default="completed",
+    performance_status: str | None = Field(
+        default=None,
         pattern="^(completed|attempted_refused|aborted|not_attempted)$",
     )
 

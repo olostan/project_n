@@ -1,6 +1,6 @@
 /**
- * Project N: 2D UMAP Behavioral Lexicon Scatter Canvas Component.
- * Visualizes 128-dimensional metric clusters in 2D space.
+ * Project N: Episode scatter placeholder. Positions come from a hash of the episode ID.
+ * They carry no similarity information until a real projection exists.
  */
 
 import React, { useEffect, useRef, useState } from "react";
@@ -38,7 +38,7 @@ export const UMAPCanvas: React.FC<UMAPCanvasProps> = ({
 
   const pointsRef = useRef<PointCoords[]>([]);
 
-  // Calculate 2D points from episodes (fallback to pseudo-UMAP cluster layout if not precomputed)
+  // Calculate 2D points from episodes (arbitrary placeholder layout, not a projection)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -56,7 +56,7 @@ export const UMAPCanvas: React.FC<UMAPCanvasProps> = ({
 
       // Group by action
       const actionKey = ep.action_performed || ep.action_offered;
-      const color = ACTION_CLUSTER_COLORS[actionKey] || "#38bdf8";
+      const color = (actionKey && ACTION_CLUSTER_COLORS[actionKey]) || "#38bdf8";
 
       // Centered coordinates
       const cx = w / 2;

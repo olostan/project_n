@@ -35,7 +35,7 @@ export const LexiconPage: React.FC<LexiconPageProps> = ({
             </h2>
           </div>
           <p className="text-xs text-slate-400">
-            Interactive UMAP geometry of Child N's 128-dimensional multimodal communication embeddings.
+            Placeholder layout. Positions are arbitrary: nearby points are not similar episodes.
           </p>
         </div>
       </div>
@@ -52,7 +52,7 @@ export const LexiconPage: React.FC<LexiconPageProps> = ({
             onSelectEpisode={setSelectedEpisode}
           />
           <span className="text-[11px] text-slate-500 font-mono">
-            Projection: Metric Space (128d &rarr; 2D) • Total Episodes: {episodes.length}
+            Arbitrary layout, colour = recorded action • Total Episodes: {episodes.length}
           </span>
         </div>
 
@@ -61,7 +61,7 @@ export const LexiconPage: React.FC<LexiconPageProps> = ({
           {selectedEpisode ? (
             <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 shadow-xl flex flex-col gap-3 text-xs">
               <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                <span className="font-semibold text-slate-200">Episode Cluster Point</span>
+                <span className="font-semibold text-slate-200">Selected Episode</span>
                 <span className="font-mono text-slate-500 text-[10px]">{selectedEpisode.id.slice(0, 8)}...</span>
               </div>
 
@@ -76,7 +76,7 @@ export const LexiconPage: React.FC<LexiconPageProps> = ({
                 <div>
                   <span className="text-slate-500 block text-[10px]">ACTION RESOLUTION</span>
                   <strong className="text-sky-400 capitalize">
-                    {selectedEpisode.action_performed?.replace(/_/g, " ") || selectedEpisode.action_offered.replace(/_/g, " ")}
+                    {selectedEpisode.action_performed?.replace(/_/g, " ") || selectedEpisode.action_offered?.replace(/_/g, " ") || "Not recorded"}
                   </strong>
                 </div>
 

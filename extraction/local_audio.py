@@ -11,6 +11,7 @@ import numpy as np
 import soundfile as sf
 
 from extraction.audio_pipeline import extract_acoustic_latent
+from extraction.periodicity import F0_MAX_HZ, F0_MIN_HZ
 from models.contracts import AUDIO_SAMPLE_RATE_HZ, RAW_AUDIO_SAMPLES
 
 
@@ -63,7 +64,8 @@ def extract_local_audio(source: Path, data_root: Path) -> Path:
                 raise ValueError("Source changed during extraction; result discarded.")
             manifest = {
                 "source_sha256": digest,
-                "extractor": "legacy_audio_dsp_v1",
+                "extractor": "audio_dsp_v2",
+                "f0_range_hz": [F0_MIN_HZ, F0_MAX_HZ],
                 "sample_rate_hz": audio.samplerate,
                 "channels": audio.channels,
                 "samples_per_window": RAW_AUDIO_SAMPLES,

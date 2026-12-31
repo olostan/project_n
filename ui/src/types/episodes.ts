@@ -81,7 +81,7 @@ export interface Episode {
   antecedent_id: ControlledAntecedent;
   antecedent_notes: string | null;
   caregiver_hypothesis: string | null;
-  action_offered: ControlledAction;
+  action_offered: ControlledAction | null;
   action_custom_label: string | null;
   action_performed: ControlledAction | null;
   performance_status: PerformanceStatus | null;
@@ -120,12 +120,13 @@ export interface FourLayerCardData {
 }
 
 export interface EpisodeOutcomeRequest {
-  action_performed: ControlledAction;
-  outcome_state: OutcomeState;
-  caregiver_decision: CaregiverDecision;
+  // null = not recorded
+  action_performed: ControlledAction | null;
+  outcome_state: OutcomeState | null;
+  caregiver_decision: CaregiverDecision | null;
   settled_within_sec?: number | null;
-  child_response: ChildResponse;
-  response_channel: ResponseChannel;
-  response_independence: ResponseIndependence;
-  performance_status: PerformanceStatus;
+  child_response: ChildResponse | null;
+  response_channel: ResponseChannel | null;
+  response_independence: ResponseIndependence | null;
+  performance_status: PerformanceStatus | null;
 }

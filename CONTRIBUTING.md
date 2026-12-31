@@ -49,7 +49,7 @@ We welcome contributions across several domains:
 All code contributions must adhere to our automated quality gates:
 
 ### 3.1 Framework Purity (Invariant 10)
-- **Approved:** Native Apple MLX (`import mlx.core as mx`, `import mlx.nn as nn`).
+- **Approved:** MLX (`import mlx.core as mx`, `import mlx.nn as nn`), as an optional backend. Extraction, storage and the diary must run without it.
 - **Forbidden:** No cloud AI SDKs (`openai`, `anthropic`, `google.generativeai`, `vertexai`) and no PyTorch/CUDA in runtime modules.
 
 ### 3.2 Offline Privacy Boundary (Invariant 1)

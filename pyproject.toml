@@ -3,13 +3,14 @@ name = "project-n"
 version = "0.1.0"
 description = "Multimodal Communication Support & Behavioral Insight Pipeline for Completely Non-Verbal Autism"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.13"
 license = { text = "Apache-2.0" }
 authors = [
     { name = "Valentyn Shybanov", email = "olostan@gmail.com" }
 ]
 dependencies = [
-    "mlx>=0.22.0",
+    "mlx>=0.22.0; sys_platform == 'darwin'",
+    "mlx[cpu]>=0.22.0; sys_platform == 'linux'",
     "fastapi>=0.110.0",
     "uvicorn>=0.28.0",
     "chromadb>=0.4.24",
@@ -18,8 +19,8 @@ dependencies = [
     "certifi>=2024.2.2",
     "pydantic>=2.6.0",
     "cryptography>=42.0.0",
-    "opencv-python>=4.9.0",
-    "mediapipe==0.10.14",
+    "opencv-contrib-python-headless>=4.9.0",
+    "mediapipe==0.10.21",
     "soundfile>=0.12.0",
     "librosa>=0.10.0",
 ]
@@ -38,6 +39,11 @@ dev = [
     "mkdocs>=1.6.0",
     "mkdocs-material>=9.5.20",
 ]
+
+[tool.uv]
+# MediaPipe asks for the GUI build of OpenCV, which needs system OpenGL and overwrites the
+# headless build. Nothing here opens a window.
+override-dependencies = ["opencv-contrib-python; sys_platform == 'never'", "numpy>=1.26.0"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

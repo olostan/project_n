@@ -123,23 +123,29 @@ def confirm_episode_outcome(
             episode_id=episode_id,
             embedding=clip_embedding,
             metadata={
-                "episode_id": episode_id,
-                "encoder_version_id": ep.get("encoder_version_id", "v1.0.0"),
-                "windows_count": ep.get("windows_count", 1),
-                "antecedent_id": ep.get("antecedent_id", "unknown"),
-                "action_offered": ep.get("action_offered", "open_observation"),
-                "action_performed": req.action_performed,
-                "action_custom_label": ep.get("action_custom_label", ""),
-                "caregiver_decision": req.caregiver_decision,
-                "performance_status": req.performance_status,
-                "outcome_state": req.outcome_state,
-                "settled_within_sec": req.settled_within_sec or -1,
-                "child_response": req.child_response,
-                "response_channel": req.response_channel,
-                "response_independence": req.response_independence,
-                "nccpc_instrument": ep.get("nccpc_instrument", "none"),
-                "nccpc_score": ep.get("nccpc_score") if ep.get("nccpc_score") is not None else -1,
-                "pain_cutoff_breached": ep.get("pain_cutoff_breached", -1),
+                key: value
+                for key, value in {
+                    "episode_id": episode_id,
+                    "encoder_version_id": ep.get("encoder_version_id", "v1.0.0"),
+                    "windows_count": ep.get("windows_count", 1),
+                    "antecedent_id": ep.get("antecedent_id", "unknown"),
+                    "action_offered": ep.get("action_offered"),
+                    "action_performed": req.action_performed,
+                    "action_custom_label": ep.get("action_custom_label", ""),
+                    "caregiver_decision": req.caregiver_decision,
+                    "performance_status": req.performance_status,
+                    "outcome_state": req.outcome_state,
+                    "settled_within_sec": req.settled_within_sec,
+                    "child_response": req.child_response,
+                    "response_channel": req.response_channel,
+                    "response_independence": req.response_independence,
+                    "nccpc_instrument": ep.get("nccpc_instrument", "none"),
+                    "nccpc_score": ep.get("nccpc_score")
+                    if ep.get("nccpc_score") is not None
+                    else -1,
+                    "pain_cutoff_breached": ep.get("pain_cutoff_breached", -1),
+                }.items()
+                if value is not None  # The index cannot store nulls: absent means not recorded.
             },
         )
         indexed = True
