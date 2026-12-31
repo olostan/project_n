@@ -10,6 +10,7 @@ A local-first, evidence-grounded communication companion and research laboratory
 - [Trusted local research](LOCAL_RESEARCH.md)
 - [Scientific evaluation contract](EVALUATION_V2.md)
 - [Research and engineering roadmap](ROADMAP_V2.md)
+- [Research notes: first local experiments](RESEARCH_NOTES.md)
 - [Binding system invariants](INVARIANTS.md)
 - [Agent instructions](AGENTS.md)
 

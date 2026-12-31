@@ -62,6 +62,8 @@ The items below complete WP1 and do not block WP1a.
 - Start with exact search and simple deterministic masked pooling. Measure representation quality, latency, peak memory, cost and missingness on the target hardware. No need for ANN, neural graph models or learned metric if simpler methods work.
 - Publish a research decision record including negative results and next hypothesis, without private data.
 
+The [first local experiments](RESEARCH_NOTES.md) are exploratory input to WP2. They do not complete any item above.
+
 ## DevCadence adoption
 
 Use DevCadence as an external engineering/research control plane, not a runtime dependency. Adopt as brownfield; record accepted commit, state, existing constraints, available hardware/runtime and outstanding blockers. Separate product decisions, scientific decisions and execution contracts. Each WP declares hypothesis or functional objective, immutable inputs, allowed data classification, explicit acceptance checks, negative controls, reproduction commands and artifact destinations. Independent scientific and engineering reviews inspect the same revision and adjudicate once. Failed hypotheses close an experiment with evidence, not with fabricated success. [Shared GPU leases](LOCAL_RESEARCH.md#shared-gpus) and serial resource admission on a shared host prevent concurrent inference, training and heavy validation from exhausting memory. Never send private recordings, embeddings, transcripts, personalized hypotheses or clinical notes to coding agents or remote endpoints. Authorized local experiments and shadow inference may run autonomously; no automatic caregiver-facing model promotion or changes to clinical policy.
